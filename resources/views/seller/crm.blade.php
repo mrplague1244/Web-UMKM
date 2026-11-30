@@ -7,44 +7,44 @@
     <!-- Header CRM -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-            <h1 class="text-lg sm:text-xl font-bold text-slate-900">👥 Customer Relationship Management (CRM)</h1>
-            <p class="text-[11px] sm:text-xs text-slate-500">Database member, program kartu stamp loyalitas, dan pemasaran langsung via WhatsApp.</p>
+            <h1 class="text-lg sm:text-xl font-bold text-stone-900 tracking-tight">Customer Relationship Management (CRM)</h1>
+            <p class="text-xs text-stone-500 mt-0.5">Database member, program kartu stamp loyalitas, dan pemasaran langsung via WhatsApp.</p>
         </div>
-        <button onclick="openModal('modalCustomer')" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all flex items-center space-x-1 self-start sm:self-auto active:scale-95">
-            <span>+ Tambah Member Baru</span>
+        <button onclick="openModal('modalCustomer')" class="px-3.5 py-1.5 bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold rounded-lg transition-colors self-start sm:self-auto">
+            + Tambah Member Baru
         </button>
     </div>
 
-    <!-- KARTU METRIK MEMBER & LOYALITAS (2x2 di Smartphone, 4 Kolom di Desktop) -->
+    <!-- Kartu Metrik Member & Loyalitas -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
-            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Total Pelanggan</span>
-            <span class="text-lg sm:text-2xl font-black text-slate-900 block mt-1">{{ $totalCustomers }} Orang</span>
-            <span class="text-[10px] sm:text-[11px] text-slate-500 mt-1.5 block border-t border-slate-100 pt-1">Member terdaftar</span>
+        <div class="bg-white rounded-xl p-4 border border-stone-200 flex flex-col justify-between">
+            <span class="text-[11px] font-semibold text-stone-500">Total Pelanggan</span>
+            <span class="text-lg sm:text-2xl font-bold text-stone-900 block mt-1 tabular-nums">{{ $totalCustomers }} Orang</span>
+            <span class="text-[11px] text-stone-500 mt-2 block border-t border-stone-100 pt-2">Member terdaftar</span>
         </div>
 
-        <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
-            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Poin / Stamp Beredar</span>
-            <span class="text-lg sm:text-2xl font-black text-amber-700 block mt-1">{{ number_format($totalPointsIssued, 0, ',', '.') }}</span>
-            <span class="text-[10px] sm:text-[11px] text-slate-500 mt-1.5 block border-t border-slate-100 pt-1">Potensi reward gratis</span>
+        <div class="bg-white rounded-xl p-4 border border-stone-200 flex flex-col justify-between">
+            <span class="text-[11px] font-semibold text-stone-500">Poin / Stamp Beredar</span>
+            <span class="text-lg sm:text-2xl font-bold text-stone-900 block mt-1 tabular-nums">{{ number_format($totalPointsIssued, 0, ',', '.') }}</span>
+            <span class="text-[11px] text-stone-500 mt-2 block border-t border-stone-100 pt-2">Potensi reward gratis</span>
         </div>
 
-        <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
-            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">VIP & Gold</span>
-            <span class="text-lg sm:text-2xl font-black text-indigo-700 block mt-1">{{ $vipCount + $goldCount }} Member</span>
-            <span class="text-[10px] sm:text-[11px] text-slate-500 mt-1.5 block border-t border-slate-100 pt-1">Pelanggan setia</span>
+        <div class="bg-white rounded-xl p-4 border border-stone-200 flex flex-col justify-between">
+            <span class="text-[11px] font-semibold text-stone-500">VIP &amp; Gold</span>
+            <span class="text-lg sm:text-2xl font-bold text-stone-900 block mt-1 tabular-nums">{{ $vipCount + $goldCount }} Member</span>
+            <span class="text-[11px] text-stone-500 mt-2 block border-t border-stone-100 pt-2">Pelanggan setia</span>
         </div>
 
-        <div class="bg-gradient-to-tr from-emerald-600 to-teal-800 rounded-2xl p-3 sm:p-4 text-white shadow-md flex flex-col justify-between">
-            <span class="text-[10px] sm:text-[11px] font-bold text-emerald-200 uppercase tracking-wider block">Target Hadiah</span>
-            <span class="text-base sm:text-xl font-black text-white block mt-1">10 Stamp = Free 1 Cup</span>
-            <span class="text-[10px] sm:text-[11px] text-emerald-200 mt-1.5 block border-t border-emerald-500/50 pt-1">Rp 10.000 = 1 Poin</span>
+        <div class="bg-stone-900 rounded-xl p-4 text-white flex flex-col justify-between">
+            <span class="text-[11px] font-semibold text-stone-300">Target Hadiah</span>
+            <span class="text-base sm:text-xl font-bold text-white block mt-1">10 Stamp = Free 1 Cup</span>
+            <span class="text-[11px] text-stone-300 mt-2 block border-t border-stone-700/80 pt-2">Rp 10.000 = 1 Poin</span>
         </div>
     </div>
 
-    <!-- TAMPILAN MOBILE CARD VIEW (Khusus Layar Smartphone) -->
+    <!-- Mobile Card View -->
     <div class="block sm:hidden space-y-3">
-        <h3 class="font-bold text-slate-900 text-xs px-1">Daftar Member (Mobile Card View)</h3>
+        <h3 class="font-bold text-stone-900 text-xs px-1">Daftar Member</h3>
         @forelse($customers as $c)
             @php
                 $cleanPhone = preg_replace('/[^0-9]/', '', $c->phone);
@@ -62,86 +62,85 @@
                     $waTemplates['promo_friday'] ?? 'Ada promo menarik untuk Anda!'
                 ));
             @endphp
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+            <div class="bg-white p-4 rounded-xl border border-stone-200 space-y-2.5">
                 <div class="flex justify-between items-start">
                     <div>
-                        <a href="{{ route('seller.crm.detail', $c->id) }}" class="font-bold text-slate-900 text-sm hover:text-amber-700 underline block">
+                        <a href="{{ route('seller.crm.detail', $c->id) }}" class="font-bold text-stone-900 text-sm hover:text-amber-800 block">
                             {{ $c->name }}
                         </a>
-                        <span class="text-xs font-mono text-slate-500">{{ $c->phone }}</span>
+                        <span class="text-xs font-mono text-stone-500">{{ $c->phone }}</span>
                     </div>
-                    <div class="text-right">
+                    <div>
                         @if($c->tier === 'VIP')
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-purple-100 text-purple-900 border border-purple-200">⭐ VIP</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-stone-900 text-amber-400">VIP</span>
                         @elseif($c->tier === 'Gold')
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-200">🥇 Gold</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">Gold</span>
                         @elseif($c->tier === 'Silver')
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-200 text-slate-800 border border-slate-300">🥈 Silver</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-stone-100 text-stone-700 border border-stone-200">Silver</span>
                         @else
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-orange-100 text-orange-900 border border-orange-200">🥉 Bronze</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-medium bg-stone-50 text-stone-600 border border-stone-200">Bronze</span>
                         @endif
                     </div>
                 </div>
 
-                <div class="flex justify-between items-center text-xs py-1.5 border-y border-slate-100 text-slate-600">
-                    <span>Total Belanja: <strong>{{ $c->transactions_count }}x Kunjungan</strong></span>
-                    <span>Stamp: <strong class="text-amber-700">{{ $c->total_points }} Poin</strong></span>
+                <div class="flex justify-between items-center text-xs py-1.5 border-y border-stone-100 text-stone-600 tabular-nums">
+                    <span>Total Belanja: <strong>{{ $c->transactions_count }}x</strong></span>
+                    <span>Stamp: <strong class="text-stone-900">{{ $c->total_points }} Poin</strong></span>
                 </div>
 
-                <!-- Tombol Aksi WhatsApp Mobile Ramah Sentuhan -->
                 <div class="grid grid-cols-3 gap-1.5 pt-1">
                     <a href="https://wa.me/{{ $cleanPhone }}?text={{ $msgThankYou }}" target="_blank"
-                       class="py-2 bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 border border-emerald-300 rounded-xl text-[11px] font-bold text-center transition-all">
-                        💬 WA Sapa
+                       class="py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-[11px] font-semibold text-center transition-colors">
+                        WA Sapa
                     </a>
                     <a href="https://wa.me/{{ $cleanPhone }}?text={{ $msgPromo }}" target="_blank"
-                       class="py-2 bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-800 border border-amber-300 rounded-xl text-[11px] font-bold text-center transition-all">
-                        📢 Promo
+                       class="py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-lg text-[11px] font-semibold text-center transition-colors">
+                        WA Promo
                     </a>
                     <a href="{{ route('seller.crm.detail', $c->id) }}"
-                       class="py-2 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 rounded-xl text-[11px] font-bold text-center transition-all">
-                        Rincian →
+                       class="py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-lg text-[11px] font-semibold text-center transition-colors">
+                        Rincian &rarr;
                     </a>
                 </div>
-                <div class="flex justify-end items-center space-x-2 pt-1">
-                    <button type="button" onclick="openEditCustomerModal({{ json_encode($c) }})" class="text-amber-600 hover:text-amber-800 text-[11px] font-bold flex items-center space-x-0.5">
-                        <span>✏️ Edit</span>
+                <div class="flex justify-end items-center space-x-3 pt-1">
+                    <button type="button" onclick="openEditCustomerModal({{ json_encode($c) }})" class="text-stone-500 hover:text-amber-800 text-[11px] font-semibold">
+                        Edit
                     </button>
                     <form action="{{ route('seller.crm.customer.destroy', $c->id) }}" method="POST" onsubmit="return confirm('Hapus member {{ $c->name }}?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-rose-500 hover:text-rose-700 text-[11px] font-bold flex items-center space-x-0.5">
-                            <span>🗑️ Hapus</span>
+                        <button type="submit" class="text-rose-600 hover:text-rose-800 text-[11px] font-semibold">
+                            Hapus
                         </button>
                     </form>
                 </div>
             </div>
         @empty
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">
+            <div class="bg-white p-6 rounded-xl border border-stone-200 text-center text-xs text-stone-400">
                 Belum ada member terdaftar.
             </div>
         @endforelse
     </div>
 
-    <!-- TABEL DATABASE MEMBER (Khusus Layar Tablet & Desktop) -->
-    <div class="hidden sm:block bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-            <h3 class="font-bold text-slate-900 text-sm">Daftar Member & Loyalitas Kedai</h3>
-            <span class="text-xs text-slate-500">Urut berdasarkan akumulasi poin tertinggi</span>
+    <!-- Desktop Table -->
+    <div class="hidden sm:block bg-white rounded-xl border border-stone-200 overflow-hidden">
+        <div class="p-4 border-b border-stone-100 flex items-center justify-between">
+            <h3 class="font-bold text-stone-900 text-sm">Daftar Member &amp; Loyalitas Kedai</h3>
+            <span class="text-xs text-stone-500">Urut berdasarkan akumulasi poin tertinggi</span>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-600">
-                <thead class="bg-slate-50 text-slate-400 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
+            <table class="w-full text-left text-xs text-stone-600">
+                <thead class="bg-stone-50 text-stone-500 font-semibold uppercase text-[10px] tracking-wider border-b border-stone-200">
                     <tr>
                         <th class="py-3 px-4">Nama Pelanggan</th>
                         <th class="py-3 px-4">No. WhatsApp</th>
                         <th class="py-3 px-4 text-center">Tingkatan (Tier)</th>
                         <th class="py-3 px-4 text-center">Total Belanja</th>
                         <th class="py-3 px-4 text-center">Total Poin / Stamp</th>
-                        <th class="py-3 px-4 text-right">Aksi & Pemasaran WA</th>
+                        <th class="py-3 px-4 text-right">Aksi &amp; Pemasaran WA</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-stone-100">
                     @forelse($customers as $c)
                         @php
                             $cleanPhone = preg_replace('/[^0-9]/', '', $c->phone);
@@ -159,68 +158,60 @@
                                 $waTemplates['promo_friday'] ?? 'Ada promo menarik untuk Anda!'
                             ));
                         @endphp
-                        <tr class="hover:bg-slate-50/70 transition-colors">
-                            <td class="py-3 px-4 font-bold text-slate-900">
-                                <a href="{{ route('seller.crm.detail', $c->id) }}" class="hover:text-amber-700 underline">
+                        <tr class="hover:bg-stone-50/70 transition-colors">
+                            <td class="py-3 px-4 font-semibold text-stone-900">
+                                <a href="{{ route('seller.crm.detail', $c->id) }}" class="hover:text-amber-800 hover:underline">
                                     {{ $c->name }}
                                 </a>
                             </td>
-                            <td class="py-3 px-4 font-mono text-slate-600">{{ $c->phone }}</td>
+                            <td class="py-3 px-4 font-mono text-stone-600">{{ $c->phone }}</td>
                             <td class="py-3 px-4 text-center">
                                 @if($c->tier === 'VIP')
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-purple-100 text-purple-900 border border-purple-200">
-                                        ⭐ VIP
-                                    </span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-stone-900 text-amber-400">VIP</span>
                                 @elseif($c->tier === 'Gold')
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-200">
-                                        🥇 Gold
-                                    </span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">Gold</span>
                                 @elseif($c->tier === 'Silver')
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-200 text-slate-800 border border-slate-300">
-                                        🥈 Silver
-                                    </span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-stone-100 text-stone-700 border border-stone-200">Silver</span>
                                 @else
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-orange-100 text-orange-900 border border-orange-200">
-                                        🥉 Bronze
-                                    </span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-medium bg-stone-50 text-stone-600 border border-stone-200">Bronze</span>
                                 @endif
                             </td>
-                            <td class="py-3 px-4 text-center font-bold text-slate-800">
+                            <td class="py-3 px-4 text-center font-semibold text-stone-800 tabular-nums">
                                 {{ $c->transactions_count }}x Kunjungan
                             </td>
                             <td class="py-3 px-4 text-center">
-                                <span class="px-2.5 py-1 bg-amber-50 text-amber-800 font-extrabold rounded-lg border border-amber-200">
+                                <span class="px-2.5 py-0.5 bg-stone-100 text-stone-900 font-semibold rounded border border-stone-200 tabular-nums">
                                     {{ $c->total_points }} Stamp
                                 </span>
                             </td>
                             <td class="py-3 px-4 text-right space-x-1">
                                 <a href="https://wa.me/{{ $cleanPhone }}?text={{ $msgThankYou }}" target="_blank"
-                                   class="inline-flex px-2 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded-lg text-[10px] font-bold transition-all">
-                                    💬 WA Sapa
+                                   class="inline-flex px-2 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded text-[11px] font-semibold transition-colors">
+                                    WA Sapa
                                 </a>
                                 <a href="https://wa.me/{{ $cleanPhone }}?text={{ $msgPromo }}" target="_blank"
-                                   class="inline-flex px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg text-[10px] font-bold transition-all">
-                                    📢 Promo
+                                   class="inline-flex px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded text-[11px] font-semibold transition-colors">
+                                    Promo
                                 </a>
                                 <a href="{{ route('seller.crm.detail', $c->id) }}"
-                                   class="inline-flex px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[10px] font-bold transition-all">
-                                    Rincian →
+                                   class="inline-flex px-2 py-1 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded text-[11px] font-semibold transition-colors">
+                                    Rincian &rarr;
                                 </a>
-                                <button type="button" onclick="openEditCustomerModal({{ json_encode($c) }})" class="px-1.5 py-1 text-amber-600 hover:text-amber-800 hover:bg-amber-50 rounded-lg text-[10px] font-bold transition-all" title="Edit Member">
-                                    ✏️
+                                <button type="button" onclick="openEditCustomerModal({{ json_encode($c) }})" class="p-1 text-stone-400 hover:text-amber-800 hover:bg-stone-100 rounded transition-colors inline-flex align-middle" title="Edit Member">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                 </button>
-                                <form action="{{ route('seller.crm.customer.destroy', $c->id) }}" method="POST" onsubmit="return confirm('Hapus member {{ $c->name }}?')" class="inline-block">
+                                <form action="{{ route('seller.crm.customer.destroy', $c->id) }}" method="POST" onsubmit="return confirm('Hapus member {{ $c->name }}?')" class="inline-block align-middle">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="px-1.5 py-1 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg text-[10px] font-bold transition-all" title="Hapus Member">
-                                        🗑️
+                                    <button type="submit" class="p-1 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors inline-flex" title="Hapus Member">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                     </button>
                                 </form>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-8 text-center text-slate-400">Belum ada pelanggan yang terdaftar.</td>
+                            <td colspan="6" class="py-8 text-center text-stone-400">Belum ada pelanggan yang terdaftar.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -229,66 +220,66 @@
     </div>
 </div>
 
-<!-- MODAL TAMBAH PELANGGAN (Mobile Bottom Sheet & Desktop) -->
-<div id="modalCustomer" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-3.5 max-h-[90vh] overflow-y-auto">
-        <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
-            <h3 class="text-sm font-bold text-slate-900">+ Tambah Member Baru Kedai</h3>
-            <button onclick="closeModal('modalCustomer')" class="text-slate-400 hover:text-slate-700 font-bold p-1">✕</button>
+<!-- Modal Tambah Pelanggan -->
+<div id="modalCustomer" class="fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-stone-200 space-y-3.5 max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center border-b border-stone-100 pb-2.5">
+            <h3 class="text-sm font-bold text-stone-900">Tambah Member Baru Kedai</h3>
+            <button onclick="closeModal('modalCustomer')" class="text-stone-400 hover:text-stone-700 font-bold p-1">✕</button>
         </div>
         <form action="{{ route('seller.crm.customer') }}" method="POST" class="space-y-3 text-xs">
             @csrf
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Nama Lengkap Pelanggan *</label>
+                <label class="block font-semibold text-stone-700 mb-1">Nama Lengkap Pelanggan *</label>
                 <input type="text" name="name" required placeholder="Contoh: Rina Amelia"
-                       class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-1 focus:ring-amber-500">
+                       class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Nomor WhatsApp *</label>
+                <label class="block font-semibold text-stone-700 mb-1">Nomor WhatsApp *</label>
                 <input type="text" name="phone" required placeholder="08xxxxxxxxxx"
-                       class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-1 focus:ring-amber-500">
+                       class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Email (Opsional)</label>
+                <label class="block font-semibold text-stone-700 mb-1">Email (Opsional)</label>
                 <input type="email" name="email" placeholder="nama@gmail.com"
-                       class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-1 focus:ring-amber-500">
+                       class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700">
             </div>
             <div class="pt-2 flex space-x-2">
-                <button type="button" onclick="closeModal('modalCustomer')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl">Batal</button>
-                <button type="submit" class="flex-1 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl shadow-md">Simpan Member</button>
+                <button type="button" onclick="closeModal('modalCustomer')" class="flex-1 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold rounded-lg">Batal</button>
+                <button type="submit" class="flex-1 py-2.5 bg-amber-700 hover:bg-amber-800 text-white font-semibold rounded-lg">Simpan Member</button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- MODAL EDIT PELANGGAN (Mobile Bottom Sheet & Desktop) -->
-<div id="modalEditCustomer" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-3.5 max-h-[90vh] overflow-y-auto">
-        <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
-            <h3 class="text-sm font-bold text-slate-900">✏️ Edit Data Member Kedai</h3>
-            <button onclick="closeModal('modalEditCustomer')" class="text-slate-400 hover:text-slate-700 font-bold p-1">✕</button>
+<!-- Modal Edit Pelanggan -->
+<div id="modalEditCustomer" class="fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-stone-200 space-y-3.5 max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center border-b border-stone-100 pb-2.5">
+            <h3 class="text-sm font-bold text-stone-900">Edit Data Member Kedai</h3>
+            <button onclick="closeModal('modalEditCustomer')" class="text-stone-400 hover:text-stone-700 font-bold p-1">✕</button>
         </div>
         <form id="formEditCustomer" action="" method="POST" class="space-y-3 text-xs">
             @csrf
             @method('PUT')
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Nama Lengkap Pelanggan *</label>
+                <label class="block font-semibold text-stone-700 mb-1">Nama Lengkap Pelanggan *</label>
                 <input type="text" name="name" id="editCustomerName" required
-                       class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-1 focus:ring-amber-500">
+                       class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Nomor WhatsApp *</label>
+                <label class="block font-semibold text-stone-700 mb-1">Nomor WhatsApp *</label>
                 <input type="text" name="phone" id="editCustomerPhone" required
-                       class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-1 focus:ring-amber-500">
+                       class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Email (Opsional)</label>
+                <label class="block font-semibold text-stone-700 mb-1">Email (Opsional)</label>
                 <input type="email" name="email" id="editCustomerEmail"
-                       class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-1 focus:ring-amber-500">
+                       class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700">
             </div>
             <div class="pt-2 flex space-x-2">
-                <button type="button" onclick="closeModal('modalEditCustomer')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl">Batal</button>
-                <button type="submit" class="flex-1 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl shadow-md">Simpan Perubahan</button>
+                <button type="button" onclick="closeModal('modalEditCustomer')" class="flex-1 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold rounded-lg">Batal</button>
+                <button type="submit" class="flex-1 py-2.5 bg-amber-700 hover:bg-amber-800 text-white font-semibold rounded-lg">Simpan Perubahan</button>
             </div>
         </form>
     </div>

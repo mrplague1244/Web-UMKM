@@ -338,6 +338,28 @@
 
 ---
 
+### 🏷️ LOG #09: REDESIGN UI "CLEAN POS" & PENCARIAN MENU INSTAN KASIR
+* **Tanggal & Waktu**: Senin, 30 November 2026 - 14:53 WIB
+* **Tipe Perubahan**: `UI/UX` & `Feature Enhancement`
+* **Branch Git**: `feature/clean-ui-pos-search`
+* **Status**: Completed
+
+#### 1. Latar Belakang & Tujuan
+* Menghilangkan kesan antarmuka "template AI" (penggunaan emoji berlebih di tombol/judul, warna tombol pelangi dalam satu layar, serta tipografi sistem standar) dan menggantinya dengan desain *Clean POS* yang lebih profesional, tenang, dan mudah dibaca.
+* Menambahkan kotak pencarian menu instan di halaman Kasir POS agar kasir dapat menemukan minuman dengan cepat tanpa harus menggulir daftar menu.
+
+#### 2. Rincian Perubahan Teknis
+* **Tipografi & Tata Letak Global (`layouts/seller.blade.php`)**:
+  - Mengadopsi font **Plus Jakarta Sans** dan palet netral hangat (`stone`) dengan aksen utama espresso/amber (`amber-700`).
+  - Mengganti seluruh emoji navigasi dengan ikon SVG minimalis yang konsisten pada *Desktop Navbar* dan *Mobile Bottom Bar*.
+* **Kasir POS (`seller/pos.blade.php`)**:
+  - Menambahkan **Instant Search Bar** (`#posSearchInput` dengan pintasan keyboard `/`) untuk menyaring menu secara langsung berdasarkan nama, kategori, atau deskripsi.
+  - Merapikan kartu produk, panel keranjang pesanan, metode pembayaran, serta kalkulator kembalian dengan angka `tabular-nums`.
+* **Modul Seller & Auth (`erp.blade.php`, `analytics.blade.php`, `scm.blade.php`, `crm.blade.php`, `crm_detail.blade.php`, `auth/login.blade.php`, `auth/register.blade.php`)**:
+  - Menyeragamkan hirarki tombol (1 aksi utama per layar, tombol sekunder netral), mengganti emoji aksi tabel dengan ikon SVG edit/hapus, serta menyelaraskan warna grafik Chart.js.
+
+---
+
 ### 📌 RENCANA PENGEMBANGAN BERIKUTNYA (*BACKLOG / ROADMAP*)
 - [ ] Integrasi Payment Gateway otomatis (Midtrans / Xendit QRIS Dinamis).
 - [x] Export Laporan Keuangan ke format CSV / Excel & Cetak PDF.
