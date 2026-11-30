@@ -1,133 +1,128 @@
 <!DOCTYPE html>
-<html lang="id" class="h-full bg-slate-50">
+<html lang="id" class="h-full bg-stone-50">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk - {{ config('beverage.store.name', 'Sistem UMKM Minuman') }}</title>
-    <!-- Tailwind CSS CDN -->
+    <title>Masuk — {{ config('beverage.store.name', 'Sistem UMKM Minuman') }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    colors: {
-                        brand: {
-                            50: '#fdf8f6',
-                            100: '#f2e8e5',
-                            500: '#8b5e3c',
-                            600: '#6f4528',
-                            700: '#54331c',
-                            800: '#432814',
-                            900: '#2b180a',
-                        }
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
                     }
                 }
             }
         }
     </script>
 </head>
-<body class="h-full flex items-center justify-center p-4 font-sans text-slate-800 antialiased selection:bg-amber-200">
+<body class="h-full flex items-center justify-center p-4 font-sans text-stone-800 antialiased selection:bg-amber-200/70">
     <div class="max-w-md w-full space-y-6">
         <!-- Logo & Header -->
         <div class="text-center space-y-2">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-amber-700 to-amber-500 flex items-center justify-center text-white shadow-lg text-3xl">
-                🧋
+            <div class="w-12 h-12 mx-auto rounded-xl bg-stone-900 flex items-center justify-center text-amber-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 8h1a4 4 0 110 8h-1M3 8h14v9a4 4 0 01-4 4H7a4 4 0 01-4-4V8z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 2v3M10 2v3M14 2v3"/>
+                </svg>
             </div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight">
+            <h1 class="text-xl font-bold text-stone-900 tracking-tight">
                 {{ config('beverage.store.name', 'Kedai Kopi & Teh Nusantara') }}
             </h1>
-            <p class="text-xs text-slate-500">
+            <p class="text-xs text-stone-500">
                 Masuk ke sistem operasional kasir POS, SCM bahan, dan keuangan kedai.
             </p>
         </div>
 
         <!-- Flash Alert -->
         @if(session('success'))
-            <div class="bg-emerald-50 border border-emerald-300 text-emerald-800 px-4 py-3 rounded-xl text-xs flex items-center justify-between">
-                <span>✓ {{ session('success') }}</span>
-                <button onclick="this.parentElement.remove()" class="font-bold text-emerald-600">✕</button>
+            <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 px-4 py-3 rounded-xl text-xs flex items-center justify-between">
+                <span>{{ session('success') }}</span>
+                <button onclick="this.parentElement.remove()" class="font-semibold text-emerald-700">✕</button>
             </div>
         @endif
 
         @if($errors->any())
-            <div class="bg-rose-50 border border-rose-300 text-rose-800 px-4 py-3 rounded-xl text-xs space-y-1">
+            <div class="bg-rose-50 border border-rose-200 text-rose-900 px-4 py-3 rounded-xl text-xs space-y-1">
                 @foreach($errors->all() as $err)
-                    <p>✕ {{ $err }}</p>
+                    <p>{{ $err }}</p>
                 @endforeach
             </div>
         @endif
 
         <!-- Card Form Login -->
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-8 space-y-5">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 sm:p-8 space-y-5">
             <form action="{{ route('login') }}" method="POST" class="space-y-4 text-xs">
                 @csrf
                 <div>
-                    <label for="email" class="block font-bold text-slate-700 mb-1">Alamat Email *</label>
+                    <label for="email" class="block font-semibold text-stone-700 mb-1">Alamat Email *</label>
                     <input type="email" name="email" id="email" required autofocus
                            value="{{ old('email') }}"
                            placeholder="nama@umkm.com"
-                           class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-all text-xs font-medium">
+                           class="w-full px-3.5 py-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700 transition-colors text-xs font-medium">
                 </div>
 
                 <div>
-                    <div class="flex justify-between items-center mb-1">
-                        <label for="password" class="block font-bold text-slate-700">Kata Sandi *</label>
-                    </div>
+                    <label for="password" class="block font-semibold text-stone-700 mb-1">Kata Sandi *</label>
                     <div class="relative">
                         <input type="password" name="password" id="password" required
                                placeholder="••••••••"
-                               class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-all text-xs font-medium pr-10">
-                        <button type="button" onclick="togglePassword()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
-                            <span id="eyeIcon">👁️</span>
+                               class="w-full px-3.5 py-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700 transition-colors text-xs font-medium pr-14">
+                        <button type="button" onclick="togglePassword()" id="eyeBtn" class="absolute inset-y-0 right-0 px-3 flex items-center text-[11px] font-semibold text-stone-400 hover:text-stone-700">
+                            Lihat
                         </button>
                     </div>
                 </div>
 
                 <div class="flex items-center justify-between pt-1">
                     <label class="flex items-center space-x-2 cursor-pointer">
-                        <input type="checkbox" name="remember" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 border-slate-300">
-                        <span class="text-xs text-slate-600 select-none">Ingat saya</span>
+                        <input type="checkbox" name="remember" class="w-4 h-4 rounded text-amber-700 focus:ring-amber-700 border-stone-300">
+                        <span class="text-xs text-stone-600 select-none">Ingat saya</span>
                     </label>
                 </div>
 
                 <button type="submit"
-                        class="w-full py-3 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-bold rounded-xl shadow-md transition-all text-sm flex items-center justify-center space-x-2">
-                    <span>Masuk ke Dashboard →</span>
+                        class="w-full py-2.5 bg-amber-700 hover:bg-amber-800 active:scale-[0.99] text-white font-bold rounded-lg transition-all text-sm">
+                    Masuk ke Dashboard &rarr;
                 </button>
             </form>
 
-            <!-- Box Demo Credentials (1-Click Auto Fill) -->
-            <div class="pt-4 border-t border-slate-100 space-y-2">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block text-center">
-                    Akun Demo Siap Pakai (Klik untuk Isi Otomatis)
+            <!-- Demo Credentials -->
+            <div class="pt-4 border-t border-stone-100 space-y-2">
+                <span class="text-[10px] font-semibold text-stone-400 uppercase tracking-wider block text-center">
+                    Akun Demo (Klik untuk Isi Otomatis)
                 </span>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" onclick="fillDemo('owner@umkm.com', 'password')"
-                            class="p-2 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl text-left transition-all">
-                        <span class="font-bold text-[11px] text-amber-900 block">👑 Owner / Pemilik</span>
-                        <span class="text-[10px] text-amber-700 block">owner@umkm.com</span>
+                            class="p-2.5 bg-stone-50 hover:bg-amber-50/70 border border-stone-200 hover:border-amber-300 rounded-lg text-left transition-colors">
+                        <span class="font-semibold text-[11px] text-stone-900 block">Owner / Pemilik</span>
+                        <span class="text-[10px] text-stone-500 block">owner@umkm.com</span>
                     </button>
                     <button type="button" onclick="fillDemo('kasir@umkm.com', 'password')"
-                            class="p-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-left transition-all">
-                        <span class="font-bold text-[11px] text-slate-800 block">🛒 Kasir Toko</span>
-                        <span class="text-[10px] text-slate-600 block">kasir@umkm.com</span>
+                            class="p-2.5 bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-lg text-left transition-colors">
+                        <span class="font-semibold text-[11px] text-stone-900 block">Kasir Toko</span>
+                        <span class="text-[10px] text-stone-500 block">kasir@umkm.com</span>
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- Footer Link Register & Portal Pelanggan -->
-        <div class="text-center space-y-2 text-xs text-slate-500">
+        <!-- Footer Links -->
+        <div class="text-center space-y-1.5 text-xs text-stone-500">
             <p>
                 Belum punya akun?
-                <a href="{{ route('register') }}" class="font-bold text-amber-700 hover:underline">
+                <a href="{{ route('register') }}" class="font-semibold text-amber-800 hover:underline">
                     Daftar Akun Baru
                 </a>
             </p>
             <p>
                 Pelanggan kedai ingin klaim poin?
-                <a href="{{ route('customer.claim') }}" target="_blank" class="font-bold text-emerald-700 hover:underline">
-                    Buka Portal Pelanggan ↗
+                <a href="{{ route('customer.claim') }}" target="_blank" class="font-semibold text-stone-700 hover:underline">
+                    Buka Portal Pelanggan &rarr;
                 </a>
             </p>
         </div>
@@ -136,13 +131,13 @@
     <script>
         function togglePassword() {
             const pwd = document.getElementById('password');
-            const eye = document.getElementById('eyeIcon');
+            const btn = document.getElementById('eyeBtn');
             if (pwd.type === 'password') {
                 pwd.type = 'text';
-                eye.innerText = '🙈';
+                btn.innerText = 'Tutup';
             } else {
                 pwd.type = 'password';
-                eye.innerText = '👁️';
+                btn.innerText = 'Lihat';
             }
         }
 

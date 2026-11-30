@@ -7,46 +7,52 @@
     <!-- Header ERP -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-            <h1 class="text-lg sm:text-xl font-bold text-slate-900">💰 Enterprise Resource Planning (ERP)</h1>
-            <p class="text-[11px] sm:text-xs text-slate-500">Monitoring arus kas, omzet penjualan, biaya operasional, dan laba rugi kedai minuman.</p>
+            <h1 class="text-lg sm:text-xl font-bold text-stone-900 tracking-tight">Keuangan &amp; Arus Kas (ERP)</h1>
+            <p class="text-xs text-stone-500 mt-0.5">Ringkasan arus kas, omzet penjualan, biaya operasional, dan laba rugi.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-            <a href="{{ route('seller.analytics') }}" class="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-sm transition-all flex items-center space-x-1.5 active:scale-95" title="Lihat Visualisasi Grafik & Analisis Bisnis">
-                <span>📊 Grafik Analisis</span>
+            <a href="{{ route('seller.analytics') }}" class="px-3 py-1.5 bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 text-xs font-semibold rounded-lg transition-colors flex items-center space-x-1.5">
+                <svg class="w-3.5 h-3.5 text-stone-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                </svg>
+                <span>Grafik Analisis</span>
             </a>
-            <a href="{{ route('seller.erp.export', request()->query()) }}" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all flex items-center space-x-1.5 active:scale-95" title="Unduh data dalam format CSV / Excel">
-                <span>📥 Export CSV</span>
+            <a href="{{ route('seller.erp.export', request()->query()) }}" class="px-3 py-1.5 bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 text-xs font-semibold rounded-lg transition-colors flex items-center space-x-1.5">
+                <svg class="w-3.5 h-3.5 text-stone-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                <span>Export CSV</span>
             </a>
-            <a href="{{ route('seller.erp.print', request()->query()) }}" target="_blank" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all flex items-center space-x-1.5 active:scale-95" title="Buka format cetak rapi / Simpan PDF">
-                <span>🖨️ Cetak / PDF</span>
+            <a href="{{ route('seller.erp.print', request()->query()) }}" target="_blank" class="px-3 py-1.5 bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 text-xs font-semibold rounded-lg transition-colors flex items-center space-x-1.5">
+                <svg class="w-3.5 h-3.5 text-stone-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                </svg>
+                <span>Cetak / PDF</span>
             </a>
-            <button onclick="openModal('modalCashFlow')" class="px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all flex items-center space-x-1.5 active:scale-95">
-                <span>+ Catat Biaya Ops</span>
+            <button onclick="openModal('modalCashFlow')" class="px-3.5 py-1.5 bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold rounded-lg transition-colors">
+                + Catat Biaya Ops
             </button>
         </div>
     </div>
 
-    <!-- FILTER RENTANG TANGGAL & TIPE KAS -->
-    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+    <!-- Filter Rentang Tanggal & Tipe Kas -->
+    <div class="bg-white rounded-xl p-4 border border-stone-200 space-y-3">
         <form id="filterForm" action="{{ route('seller.erp') }}" method="GET" class="space-y-3">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
-                    <!-- Dari Tanggal -->
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">📅 Dari Tanggal</label>
+                        <label class="block text-[11px] font-semibold text-stone-600 mb-1">Dari Tanggal</label>
                         <input type="date" id="inputStartDate" name="start_date" value="{{ $startDate ?? '' }}"
-                               class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-xl focus:ring-1 focus:ring-amber-500 font-medium text-slate-700">
+                               class="w-full px-3 py-1.5 text-xs border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700 font-medium text-stone-700">
                     </div>
-                    <!-- Sampai Tanggal -->
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">📅 Sampai Tanggal</label>
+                        <label class="block text-[11px] font-semibold text-stone-600 mb-1">Sampai Tanggal</label>
                         <input type="date" id="inputEndDate" name="end_date" value="{{ $endDate ?? '' }}"
-                               class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-xl focus:ring-1 focus:ring-amber-500 font-medium text-slate-700">
+                               class="w-full px-3 py-1.5 text-xs border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700 font-medium text-stone-700">
                     </div>
-                    <!-- Filter Tipe -->
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">🏷️ Tipe Arus Kas</label>
-                        <select name="type" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-xl focus:ring-1 focus:ring-amber-500 font-medium text-slate-700">
+                        <label class="block text-[11px] font-semibold text-stone-600 mb-1">Tipe Arus Kas</label>
+                        <select name="type" class="w-full px-3 py-1.5 text-xs border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700 font-medium text-stone-700 bg-white">
                             <option value="">Semua Arus Kas</option>
                             <option value="in" {{ ($type ?? '') === 'in' ? 'selected' : '' }}>+ Kas Masuk (Pemasukan)</option>
                             <option value="out" {{ ($type ?? '') === 'out' ? 'selected' : '' }}>- Kas Keluar (Pengeluaran)</option>
@@ -54,79 +60,62 @@
                     </div>
                 </div>
 
-                <!-- Tombol Submit & Reset -->
                 <div class="flex items-center gap-2 self-end sm:self-auto">
-                    <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-sm transition-all flex items-center space-x-1.5 active:scale-95">
-                        <span>🔍 Terapkan</span>
+                    <button type="submit" class="px-4 py-1.5 bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold rounded-lg transition-colors">
+                        Terapkan
                     </button>
                     @if($isFiltered)
-                        <a href="{{ route('seller.erp') }}" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl transition-all" title="Hapus filter tanggal">
-                            ✕ Reset
+                        <a href="{{ route('seller.erp') }}" class="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-semibold rounded-lg transition-colors">
+                            Reset
                         </a>
                     @endif
                 </div>
             </div>
 
-            <!-- Tombol Cepat Preset Periode -->
-            <div class="flex flex-wrap items-center gap-1.5 pt-1 text-[11px] border-t border-slate-100">
-                <span class="text-slate-400 font-medium mr-1">Pilihan Cepat:</span>
-                <button type="button" onclick="setPreset('today')" class="px-2.5 py-1 bg-slate-100 hover:bg-amber-100 hover:text-amber-900 text-slate-700 rounded-lg transition-colors font-semibold">
-                    Hari Ini
-                </button>
-                <button type="button" onclick="setPreset('last7')" class="px-2.5 py-1 bg-slate-100 hover:bg-amber-100 hover:text-amber-900 text-slate-700 rounded-lg transition-colors font-semibold">
-                    7 Hari Terakhir
-                </button>
-                <button type="button" onclick="setPreset('thisMonth')" class="px-2.5 py-1 bg-slate-100 hover:bg-amber-100 hover:text-amber-900 text-slate-700 rounded-lg transition-colors font-semibold">
-                    Bulan Ini
-                </button>
-                <button type="button" onclick="setPreset('lastMonth')" class="px-2.5 py-1 bg-slate-100 hover:bg-amber-100 hover:text-amber-900 text-slate-700 rounded-lg transition-colors font-semibold">
-                    Bulan Lalu
-                </button>
-                <button type="button" onclick="setPreset('all')" class="px-2.5 py-1 bg-slate-100 hover:bg-amber-100 hover:text-amber-900 text-slate-700 rounded-lg transition-colors font-semibold">
-                    Semua Waktu
-                </button>
+            <div class="flex flex-wrap items-center gap-1.5 pt-2 text-[11px] border-t border-stone-100">
+                <span class="text-stone-400 font-medium mr-1">Periode Cepat:</span>
+                <button type="button" onclick="setPreset('today')" class="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-md transition-colors font-medium">Hari Ini</button>
+                <button type="button" onclick="setPreset('last7')" class="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-md transition-colors font-medium">7 Hari Terakhir</button>
+                <button type="button" onclick="setPreset('thisMonth')" class="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-md transition-colors font-medium">Bulan Ini</button>
+                <button type="button" onclick="setPreset('lastMonth')" class="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-md transition-colors font-medium">Bulan Lalu</button>
+                <button type="button" onclick="setPreset('all')" class="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-md transition-colors font-medium">Semua Waktu</button>
             </div>
         </form>
 
         @if($isFiltered)
-            <!-- BANNER INDIKATOR FILTER AKTIF & RINGKASAN PERIODE -->
-            <div class="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs space-y-2">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-amber-900 font-semibold">
-                    <div class="flex items-center space-x-1.5">
-                        <span class="text-sm">📌</span>
-                        <span>
-                            Periode Aktif:
-                            <strong class="font-extrabold text-amber-950">
-                                {{ $startDate ? \Carbon\Carbon::parse($startDate)->format('d/m/Y') : 'Awal' }}
-                                s/d
-                                {{ $endDate ? \Carbon\Carbon::parse($endDate)->format('d/m/Y') : 'Sekarang' }}
-                            </strong>
-                            @if($type)
-                                ({{ $type === 'in' ? 'Hanya Kas Masuk' : 'Hanya Kas Keluar' }})
-                            @endif
-                        </span>
-                    </div>
+            <div class="mt-3 p-3 bg-amber-50/70 border border-amber-200 rounded-lg text-xs space-y-2">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-amber-900 font-medium">
+                    <span>
+                        Periode Aktif:
+                        <strong class="font-bold text-amber-950">
+                            {{ $startDate ? \Carbon\Carbon::parse($startDate)->format('d/m/Y') : 'Awal' }}
+                            s/d
+                            {{ $endDate ? \Carbon\Carbon::parse($endDate)->format('d/m/Y') : 'Sekarang' }}
+                        </strong>
+                        @if($type)
+                            ({{ $type === 'in' ? 'Hanya Kas Masuk' : 'Hanya Kas Keluar' }})
+                        @endif
+                    </span>
                     <span class="text-[11px] text-amber-800">
                         Ditemukan: <strong>{{ $cashFlows->count() }}</strong> catatan arus kas
                     </span>
                 </div>
-                <!-- Kartu Metrik Mini Periode Terfilter -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-amber-200/60 text-[11px]">
-                    <div class="bg-white/80 p-2 rounded-lg border border-amber-100">
-                        <span class="text-slate-500 block text-[10px]">Total Kas Masuk</span>
-                        <strong class="text-emerald-700 text-xs">Rp {{ number_format($periodCashIn, 0, ',', '.') }}</strong>
+                    <div class="bg-white p-2 rounded-md border border-amber-100">
+                        <span class="text-stone-500 block text-[10px]">Total Kas Masuk</span>
+                        <strong class="text-emerald-700 text-xs tabular-nums">Rp {{ number_format($periodCashIn, 0, ',', '.') }}</strong>
                     </div>
-                    <div class="bg-white/80 p-2 rounded-lg border border-amber-100">
-                        <span class="text-slate-500 block text-[10px]">Total Kas Keluar</span>
-                        <strong class="text-rose-700 text-xs">Rp {{ number_format($periodCashOut, 0, ',', '.') }}</strong>
+                    <div class="bg-white p-2 rounded-md border border-amber-100">
+                        <span class="text-stone-500 block text-[10px]">Total Kas Keluar</span>
+                        <strong class="text-rose-700 text-xs tabular-nums">Rp {{ number_format($periodCashOut, 0, ',', '.') }}</strong>
                     </div>
-                    <div class="bg-white/80 p-2 rounded-lg border border-amber-100">
-                        <span class="text-slate-500 block text-[10px]">Omzet Penjualan</span>
-                        <strong class="text-amber-800 text-xs">Rp {{ number_format($periodSales, 0, ',', '.') }}</strong>
+                    <div class="bg-white p-2 rounded-md border border-amber-100">
+                        <span class="text-stone-500 block text-[10px]">Omzet Penjualan</span>
+                        <strong class="text-stone-900 text-xs tabular-nums">Rp {{ number_format($periodSales, 0, ',', '.') }}</strong>
                     </div>
-                    <div class="bg-white/80 p-2 rounded-lg border border-amber-100">
-                        <span class="text-slate-500 block text-[10px]">Laba Bersih Periode</span>
-                        <strong class="{{ $periodNetProfit >= 0 ? 'text-emerald-700' : 'text-rose-700' }} text-xs">
+                    <div class="bg-white p-2 rounded-md border border-amber-100">
+                        <span class="text-stone-500 block text-[10px]">Laba Bersih Periode</span>
+                        <strong class="{{ $periodNetProfit >= 0 ? 'text-emerald-700' : 'text-rose-700' }} text-xs tabular-nums">
                             Rp {{ number_format($periodNetProfit, 0, ',', '.') }}
                         </strong>
                     </div>
@@ -135,125 +124,117 @@
         @endif
     </div>
 
-    <!-- KARTU METRIK KEUANGAN (2x2 di Smartphone, 4 Kolom di Desktop) -->
+    <!-- Kartu Metrik Keuangan -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <!-- Saldo Kas Aktif -->
-        <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
-            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Saldo Kas Riil</span>
-            <span class="text-base sm:text-2xl font-black text-slate-900 block mt-1 leading-tight">
+        <div class="bg-white rounded-xl p-4 border border-stone-200 flex flex-col justify-between">
+            <span class="text-[11px] font-semibold text-stone-500">Saldo Kas Riil</span>
+            <span class="text-lg sm:text-2xl font-bold text-stone-900 block mt-1 tabular-nums">
                 Rp {{ number_format($activeCashBalance, 0, ',', '.') }}
             </span>
-            <div class="mt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between text-[10px] sm:text-[11px] text-slate-500 border-t border-slate-100 pt-1.5">
-                <span>In: {{ number_format($totalCashIn / 1000, 0) }}k</span>
-                <span>Out: {{ number_format($totalCashOut / 1000, 0) }}k</span>
+            <div class="mt-2.5 flex items-center justify-between text-[11px] text-stone-500 border-t border-stone-100 pt-2 tabular-nums">
+                <span>Masuk: {{ number_format($totalCashIn / 1000, 0) }}k</span>
+                <span>Keluar: {{ number_format($totalCashOut / 1000, 0) }}k</span>
             </div>
         </div>
 
-        <!-- Omzet Bulan Ini -->
-        <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
-            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Omzet Bulan Ini</span>
-            <span class="text-base sm:text-2xl font-black text-amber-700 block mt-1 leading-tight">
+        <div class="bg-white rounded-xl p-4 border border-stone-200 flex flex-col justify-between">
+            <span class="text-[11px] font-semibold text-stone-500">Omzet Bulan Ini</span>
+            <span class="text-lg sm:text-2xl font-bold text-stone-900 block mt-1 tabular-nums">
                 Rp {{ number_format($monthlySales, 0, ',', '.') }}
             </span>
-            <div class="mt-2 text-[10px] sm:text-[11px] text-slate-500 border-t border-slate-100 pt-1.5 flex justify-between">
-                <span>Hari Ini:</span>
-                <span class="font-bold text-slate-800">Rp {{ number_format($todaySales, 0, ',', '.') }}</span>
+            <div class="mt-2.5 text-[11px] text-stone-500 border-t border-stone-100 pt-2 flex justify-between tabular-nums">
+                <span>Hari ini</span>
+                <span class="font-semibold text-stone-800">Rp {{ number_format($todaySales, 0, ',', '.') }}</span>
             </div>
         </div>
 
-        <!-- Biaya Kulakan & Operasional -->
-        <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
-            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Total Beban</span>
-            <span class="text-base sm:text-2xl font-black text-rose-700 block mt-1 leading-tight">
+        <div class="bg-white rounded-xl p-4 border border-stone-200 flex flex-col justify-between">
+            <span class="text-[11px] font-semibold text-stone-500">Total Beban</span>
+            <span class="text-lg sm:text-2xl font-bold text-rose-700 block mt-1 tabular-nums">
                 Rp {{ number_format($monthlyRestock + $monthlyOperational, 0, ',', '.') }}
             </span>
-            <div class="mt-2 text-[10px] sm:text-[11px] text-slate-500 border-t border-slate-100 pt-1.5 flex justify-between">
+            <div class="mt-2.5 text-[11px] text-stone-500 border-t border-stone-100 pt-2 flex justify-between tabular-nums">
                 <span>Kulakan: {{ number_format($monthlyRestock / 1000, 0) }}k</span>
                 <span>Ops: {{ number_format($monthlyOperational / 1000, 0) }}k</span>
             </div>
         </div>
 
-        <!-- Estimasi Laba Bersih -->
-        <div class="bg-gradient-to-tr from-amber-700 to-amber-900 rounded-2xl p-3 sm:p-4 text-white shadow-md flex flex-col justify-between">
-            <span class="text-[10px] sm:text-[11px] font-bold text-amber-200 uppercase tracking-wider block">Laba Bersih</span>
-            <span class="text-base sm:text-2xl font-black text-white block mt-1 leading-tight">
+        <div class="bg-stone-900 rounded-xl p-4 text-white flex flex-col justify-between">
+            <span class="text-[11px] font-semibold text-stone-300">Laba Bersih</span>
+            <span class="text-lg sm:text-2xl font-bold text-white block mt-1 tabular-nums">
                 Rp {{ number_format($estimatedNetProfit, 0, ',', '.') }}
             </span>
-            <div class="mt-2 text-[10px] sm:text-[11px] text-amber-200 border-t border-amber-600/50 pt-1.5 flex justify-between">
-                <span>Margin:</span>
-                <span class="font-bold">
+            <div class="mt-2.5 text-[11px] text-stone-300 border-t border-stone-700/80 pt-2 flex justify-between tabular-nums">
+                <span>Margin</span>
+                <span class="font-semibold text-amber-400">
                     {{ $monthlySales > 0 ? round(($estimatedNetProfit / $monthlySales) * 100, 1) : 0 }}%
                 </span>
             </div>
         </div>
     </div>
 
-    <!-- DUA KOLOM: BUKU KAS & PENJUALAN TERBARU -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
-        <!-- Kolom Kiri: Buku Kas Arus Kas (8 Kolom) -->
-        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-            <div class="p-3.5 sm:p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <!-- Dua Kolom: Buku Kas & Penjualan Terbaru -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Buku Kas -->
+        <div class="lg:col-span-8 bg-white rounded-xl border border-stone-200 overflow-hidden">
+            <div class="p-4 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                    <h3 class="font-bold text-slate-900 text-sm">Buku Kas (Arus Kas Masuk & Keluar)</h3>
-                    <p class="text-[10px] sm:text-[11px] text-slate-500">Mencatat otomatis penjualan kasir, kulakan SCM, dan biaya operasional.</p>
-                </div>
-                <div class="flex items-center space-x-1.5 self-start sm:self-auto">
-                    <a href="{{ route('seller.erp.export', request()->query()) }}" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg transition-colors flex items-center space-x-1" title="Unduh data dalam format CSV / Excel">
-                        <span>📥 CSV</span>
-                    </a>
-                    <a href="{{ route('seller.erp.print', request()->query()) }}" target="_blank" class="text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg transition-colors flex items-center space-x-1" title="Buka format cetak rapi / Simpan PDF">
-                        <span>🖨️ Cetak</span>
-                    </a>
+                    <h3 class="font-bold text-stone-900 text-sm">Buku Kas (Arus Kas Masuk &amp; Keluar)</h3>
+                    <p class="text-[11px] text-stone-500">Tercatat otomatis dari kasir POS, kulakan SCM, dan biaya operasional.</p>
                 </div>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs text-slate-600 whitespace-nowrap">
-                    <thead class="bg-slate-50 text-slate-400 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
+                <table class="w-full text-left text-xs text-stone-600 whitespace-nowrap">
+                    <thead class="bg-stone-50 text-stone-500 font-semibold uppercase text-[10px] tracking-wider border-b border-stone-200">
                         <tr>
-                            <th class="py-2.5 sm:py-3 px-3 sm:px-4">Tanggal</th>
-                            <th class="py-2.5 sm:py-3 px-3 sm:px-4">Tipe</th>
-                            <th class="py-2.5 sm:py-3 px-3 sm:px-4">Kategori</th>
-                            <th class="py-2.5 sm:py-3 px-3 sm:px-4">Keterangan</th>
-                            <th class="py-2.5 sm:py-3 px-3 sm:px-4 text-right">Nominal</th>
-                            <th class="py-2.5 sm:py-3 px-3 sm:px-4 text-center">Aksi</th>
+                            <th class="py-2.5 px-4">Tanggal</th>
+                            <th class="py-2.5 px-4">Tipe</th>
+                            <th class="py-2.5 px-4">Kategori</th>
+                            <th class="py-2.5 px-4">Keterangan</th>
+                            <th class="py-2.5 px-4 text-right">Nominal</th>
+                            <th class="py-2.5 px-4 text-center">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100">
+                    <tbody class="divide-y divide-stone-100">
                         @forelse($cashFlows as $cf)
-                            <tr class="hover:bg-slate-50/70 transition-colors">
-                                <td class="py-2.5 sm:py-3 px-3 sm:px-4 font-mono text-slate-500 text-[11px]">{{ $cf->transaction_date->format('d/m/Y') }}</td>
-                                <td class="py-2.5 sm:py-3 px-3 sm:px-4">
+                            <tr class="hover:bg-stone-50/80 transition-colors">
+                                <td class="py-2.5 px-4 font-mono text-stone-500 text-[11px]">{{ $cf->transaction_date->format('d/m/Y') }}</td>
+                                <td class="py-2.5 px-4">
                                     @if($cf->type === 'in')
-                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                                            + Masuk
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            Masuk
                                         </span>
                                     @else
-                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">
-                                            - Keluar
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                                            Keluar
                                         </span>
                                     @endif
                                 </td>
-                                <td class="py-2.5 sm:py-3 px-3 sm:px-4 font-semibold text-slate-700 capitalize text-[11px]">{{ $cf->category }}</td>
-                                <td class="py-2.5 sm:py-3 px-3 sm:px-4 text-slate-800 text-[11px] truncate max-w-xs">{{ $cf->description }}</td>
-                                <td class="py-2.5 sm:py-3 px-3 sm:px-4 text-right font-bold text-xs {{ $cf->type === 'in' ? 'text-emerald-700' : 'text-rose-600' }}">
+                                <td class="py-2.5 px-4 font-medium text-stone-700 capitalize text-[11px]">{{ $cf->category }}</td>
+                                <td class="py-2.5 px-4 text-stone-800 text-[11px] truncate max-w-xs">{{ $cf->description }}</td>
+                                <td class="py-2.5 px-4 text-right font-semibold text-xs tabular-nums {{ $cf->type === 'in' ? 'text-emerald-700' : 'text-rose-600' }}">
                                     {{ $cf->type === 'in' ? '+' : '-' }} Rp {{ number_format($cf->amount, 0, ',', '.') }}
                                 </td>
-                                <td class="py-2.5 sm:py-3 px-3 sm:px-4 text-center space-x-1">
-                                    <button type="button" onclick="openEditCashFlowModal({{ json_encode($cf) }})" class="p-1 text-amber-600 hover:text-amber-800 hover:bg-amber-50 rounded transition-all" title="Edit Catatan Arus Kas">
-                                        ✏️
+                                <td class="py-2.5 px-4 text-center space-x-1">
+                                    <button type="button" onclick="openEditCashFlowModal({{ json_encode($cf) }})" class="p-1.5 text-stone-400 hover:text-amber-800 hover:bg-stone-100 rounded transition-colors inline-flex" title="Edit Catatan">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                        </svg>
                                     </button>
                                     <form action="{{ route('seller.erp.cashflow.destroy', $cf->id) }}" method="POST" onsubmit="return confirm('Hapus catatan arus kas ini?')" class="inline">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="p-1 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded transition-all" title="Hapus Catatan">
-                                            🗑️
+                                        <button type="submit" class="p-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors inline-flex" title="Hapus Catatan">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                            </svg>
                                         </button>
                                     </form>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-8 text-center text-slate-400">Belum ada catatan arus kas.</td>
+                                <td colspan="6" class="py-8 text-center text-stone-400">Belum ada catatan arus kas.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -261,79 +242,79 @@
             </div>
         </div>
 
-        <!-- Kolom Kanan: Transaksi Kasir POS Terkini (4 Kolom) -->
-        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3.5">
-            <h3 class="font-bold text-slate-900 text-sm border-b border-slate-100 pb-2">
+        <!-- Transaksi Kasir Terakhir -->
+        <div class="lg:col-span-4 bg-white rounded-xl border border-stone-200 p-4 space-y-3">
+            <h3 class="font-bold text-stone-900 text-sm border-b border-stone-100 pb-2.5">
                 Transaksi Kasir Terakhir
             </h3>
             <div class="space-y-2.5">
                 @forelse($recentTransactions as $rt)
-                    <div class="p-3 bg-slate-50 border border-slate-100 rounded-xl space-y-1.5 text-xs">
+                    <div class="p-3 bg-stone-50 border border-stone-200/80 rounded-lg space-y-1.5 text-xs">
                         <div class="flex justify-between items-center">
-                            <span class="font-mono font-bold text-slate-800 text-[11px]">{{ $rt->invoice_code }}</span>
-                            <span class="font-extrabold text-amber-700">Rp {{ number_format($rt->total_amount, 0, ',', '.') }}</span>
+                            <span class="font-mono font-semibold text-stone-800 text-[11px]">{{ $rt->invoice_code }}</span>
+                            <span class="font-bold text-stone-900 tabular-nums">Rp {{ number_format($rt->total_amount, 0, ',', '.') }}</span>
                         </div>
-                        <div class="flex justify-between text-[10px] text-slate-500">
-                            <span>{{ $rt->created_at->format('d/m H:i') }} • {{ strtoupper($rt->payment_method) }}</span>
-                            <span class="{{ $rt->claim_status === 'claimed' ? 'text-emerald-600 font-semibold' : 'text-slate-400' }}">
-                                {{ $rt->claim_status === 'claimed' ? '✓ Poin Diklaim' : 'Belum Diklaim' }}
+                        <div class="flex justify-between text-[11px] text-stone-500">
+                            <span>{{ $rt->created_at->format('d/m H:i') }} · {{ strtoupper($rt->payment_method) }}</span>
+                            <span class="{{ $rt->claim_status === 'claimed' ? 'text-emerald-700 font-medium' : 'text-stone-400' }}">
+                                {{ $rt->claim_status === 'claimed' ? 'Poin diklaim' : 'Belum diklaim' }}
                             </span>
                         </div>
-                        <div class="text-[10px] text-slate-600 pt-1 border-t border-slate-200 flex justify-between">
-                            <span>Laba Kotor:</span>
-                            <span class="font-bold text-slate-800">Rp {{ number_format($rt->gross_profit, 0, ',', '.') }}</span>
+                        <div class="text-[11px] text-stone-600 pt-1.5 border-t border-stone-200/80 flex justify-between">
+                            <span>Laba Kotor</span>
+                            <span class="font-semibold text-stone-800 tabular-nums">Rp {{ number_format($rt->gross_profit, 0, ',', '.') }}</span>
                         </div>
-                        <div class="pt-1.5 border-t border-slate-100 flex justify-between items-center text-[10px]">
-                            <span class="text-slate-400">Kasir: {{ $rt->cashier_name ?: 'Toko' }}</span>
+                        <div class="pt-1.5 border-t border-stone-200/60 flex justify-between items-center text-[11px]">
+                            <span class="text-stone-400">Kasir: {{ $rt->cashier_name ?: 'Toko' }}</span>
                             <form action="{{ route('seller.erp.transaction.destroy', $rt->id) }}" method="POST" onsubmit="return confirm('Batalkan transaksi {{ $rt->invoice_code }}? Stok bahan dan kas penjualan akan disesuaikan.')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="text-rose-600 hover:text-rose-800 font-bold px-2 py-0.5 bg-rose-50 hover:bg-rose-100 rounded border border-rose-200 transition-all flex items-center space-x-1">
-                                    <span>🗑️ Batalkan</span>
+                                <button type="submit" class="text-rose-600 hover:text-rose-800 font-semibold px-2 py-0.5 hover:bg-rose-50 rounded transition-colors">
+                                    Batalkan
                                 </button>
                             </form>
                         </div>
                     </div>
                 @empty
-                    <p class="text-xs text-slate-400 text-center py-6">Belum ada transaksi penjualan.</p>
+                    <p class="text-xs text-stone-400 text-center py-6">Belum ada transaksi penjualan.</p>
                 @endforelse
             </div>
         </div>
     </div>
 </div>
 
-<!-- MODAL CATAT ARUS KAS (Mobile Bottom Sheet & Desktop) -->
-<div id="modalCashFlow" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-3.5 max-h-[90vh] overflow-y-auto">
-        <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
-            <h3 class="text-sm font-bold text-slate-900">+ Catat Pengeluaran / Kas Masuk</h3>
-            <button onclick="closeModal('modalCashFlow')" class="text-slate-400 hover:text-slate-700 font-bold p-1">✕</button>
+<!-- Modal Catat Arus Kas -->
+<div id="modalCashFlow" class="fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-stone-200 space-y-3.5 max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center border-b border-stone-100 pb-2.5">
+            <h3 class="text-sm font-bold text-stone-900">Catat Pengeluaran / Kas Masuk</h3>
+            <button onclick="closeModal('modalCashFlow')" class="text-stone-400 hover:text-stone-700 font-bold p-1">✕</button>
         </div>
         <form action="{{ route('seller.erp.cashflow') }}" method="POST" class="space-y-3 text-xs">
             @csrf
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Jenis Arus Kas *</label>
+                <label class="block font-semibold text-stone-700 mb-1">Jenis Arus Kas *</label>
                 <div class="grid grid-cols-2 gap-2">
                     <label class="cursor-pointer">
                         <input type="radio" name="type" value="out" checked class="peer sr-only">
-                        <div class="p-2 text-center rounded-xl border border-slate-200 peer-checked:border-rose-600 peer-checked:bg-rose-50 peer-checked:text-rose-800 font-bold">
-                            - Kas Keluar (Beban)
+                        <div class="p-2 text-center rounded-lg border border-stone-200 peer-checked:border-rose-600 peer-checked:bg-rose-50 peer-checked:text-rose-800 font-semibold">
+                            Kas Keluar (Beban)
                         </div>
                     </label>
                     <label class="cursor-pointer">
                         <input type="radio" name="type" value="in" class="peer sr-only">
-                        <div class="p-2 text-center rounded-xl border border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-800 font-bold">
-                            + Kas Masuk (Lainnya)
+                        <div class="p-2 text-center rounded-lg border border-stone-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-800 font-semibold">
+                            Kas Masuk (Lainnya)
                         </div>
                     </label>
                 </div>
             </div>
 
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Kategori Pengeluaran *</label>
-                <select name="category" required class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-1 focus:ring-amber-500">
+                <label class="block font-semibold text-stone-700 mb-1">Kategori Pengeluaran *</label>
+                <select name="category" required class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700 bg-white">
                     <option value="operational">Operasional Harian (Es Batu, Galon, Plastik)</option>
-                    <option value="electricity">Listrik & Gas</option>
+                    <option value="electricity">Listrik &amp; Gas</option>
                     <option value="rent">Sewa Tempat / Gerobak</option>
                     <option value="salary">Gaji Karyawan / Uang Makan</option>
                     <option value="other">Lain-lain</option>
@@ -341,64 +322,64 @@
             </div>
 
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Nominal (Rp) *</label>
+                <label class="block font-semibold text-stone-700 mb-1">Nominal (Rp) *</label>
                 <input type="number" name="amount" required placeholder="Contoh: 35000"
-                       class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-1 focus:ring-amber-500 font-bold">
+                       class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700 font-semibold">
             </div>
 
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Keterangan Pengeluaran *</label>
+                <label class="block font-semibold text-stone-700 mb-1">Keterangan Pengeluaran *</label>
                 <input type="text" name="description" required placeholder="Contoh: Beli 2 balok es batu kristal"
-                       class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-1 focus:ring-amber-500">
+                       class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700">
             </div>
 
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Tanggal Transaksi *</label>
+                <label class="block font-semibold text-stone-700 mb-1">Tanggal Transaksi *</label>
                 <input type="date" name="transaction_date" value="{{ date('Y-m-d') }}" required
-                       class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-1 focus:ring-amber-500">
+                       class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700">
             </div>
 
             <div class="pt-2 flex space-x-2">
-                <button type="button" onclick="closeModal('modalCashFlow')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl">Batal</button>
-                <button type="submit" class="flex-1 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl shadow-md">Simpan Catatan</button>
+                <button type="button" onclick="closeModal('modalCashFlow')" class="flex-1 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold rounded-lg">Batal</button>
+                <button type="submit" class="flex-1 py-2.5 bg-amber-700 hover:bg-amber-800 text-white font-semibold rounded-lg">Simpan Catatan</button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- MODAL EDIT ARUS KAS (Mobile Bottom Sheet & Desktop) -->
-<div id="modalEditCashFlow" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-3.5 max-h-[90vh] overflow-y-auto">
-        <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
-            <h3 class="text-sm font-bold text-slate-900">✏️ Edit Catatan Arus Kas</h3>
-            <button onclick="closeModal('modalEditCashFlow')" class="text-slate-400 hover:text-slate-700 font-bold p-1">✕</button>
+<!-- Modal Edit Arus Kas -->
+<div id="modalEditCashFlow" class="fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-stone-200 space-y-3.5 max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center border-b border-stone-100 pb-2.5">
+            <h3 class="text-sm font-bold text-stone-900">Edit Catatan Arus Kas</h3>
+            <button onclick="closeModal('modalEditCashFlow')" class="text-stone-400 hover:text-stone-700 font-bold p-1">✕</button>
         </div>
         <form id="formEditCashFlow" action="" method="POST" class="space-y-3 text-xs">
             @csrf
             @method('PUT')
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Jenis Arus Kas *</label>
+                <label class="block font-semibold text-stone-700 mb-1">Jenis Arus Kas *</label>
                 <div class="grid grid-cols-2 gap-2">
                     <label class="cursor-pointer">
                         <input type="radio" name="type" value="out" id="editCashFlowTypeOut" class="peer sr-only">
-                        <div class="p-2 text-center rounded-xl border border-slate-200 peer-checked:border-rose-600 peer-checked:bg-rose-50 peer-checked:text-rose-800 font-bold">
-                            - Kas Keluar (Beban)
+                        <div class="p-2 text-center rounded-lg border border-stone-200 peer-checked:border-rose-600 peer-checked:bg-rose-50 peer-checked:text-rose-800 font-semibold">
+                            Kas Keluar (Beban)
                         </div>
                     </label>
                     <label class="cursor-pointer">
                         <input type="radio" name="type" value="in" id="editCashFlowTypeIn" class="peer sr-only">
-                        <div class="p-2 text-center rounded-xl border border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-800 font-bold">
-                            + Kas Masuk
+                        <div class="p-2 text-center rounded-lg border border-stone-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-800 font-semibold">
+                            Kas Masuk
                         </div>
                     </label>
                 </div>
             </div>
 
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Kategori *</label>
-                <select name="category" id="editCashFlowCategory" required class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-1 focus:ring-amber-500">
+                <label class="block font-semibold text-stone-700 mb-1">Kategori *</label>
+                <select name="category" id="editCashFlowCategory" required class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700 bg-white">
                     <option value="operational">Operasional Harian (Es Batu, Galon, Plastik)</option>
-                    <option value="electricity">Listrik & Gas</option>
+                    <option value="electricity">Listrik &amp; Gas</option>
                     <option value="rent">Sewa Tempat / Gerobak</option>
                     <option value="salary">Gaji Karyawan / Uang Makan</option>
                     <option value="restock">Kulakan / Bahan</option>
@@ -408,26 +389,26 @@
             </div>
 
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Nominal (Rp) *</label>
+                <label class="block font-semibold text-stone-700 mb-1">Nominal (Rp) *</label>
                 <input type="number" name="amount" id="editCashFlowAmount" required
-                       class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-1 focus:ring-amber-500 font-bold">
+                       class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700 font-semibold">
             </div>
 
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Keterangan *</label>
+                <label class="block font-semibold text-stone-700 mb-1">Keterangan *</label>
                 <input type="text" name="description" id="editCashFlowDescription" required
-                       class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-1 focus:ring-amber-500">
+                       class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700">
             </div>
 
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Tanggal Transaksi *</label>
+                <label class="block font-semibold text-stone-700 mb-1">Tanggal Transaksi *</label>
                 <input type="date" name="transaction_date" id="editCashFlowDate" required
-                       class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-1 focus:ring-amber-500">
+                       class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700">
             </div>
 
             <div class="pt-2 flex space-x-2">
-                <button type="button" onclick="closeModal('modalEditCashFlow')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl">Batal</button>
-                <button type="submit" class="flex-1 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl shadow-md">Simpan Perubahan</button>
+                <button type="button" onclick="closeModal('modalEditCashFlow')" class="flex-1 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold rounded-lg">Batal</button>
+                <button type="submit" class="flex-1 py-2.5 bg-amber-700 hover:bg-amber-800 text-white font-semibold rounded-lg">Simpan Perubahan</button>
             </div>
         </form>
     </div>
