@@ -3,103 +3,111 @@
 @section('title', 'Kasir POS Minuman')
 
 @section('content')
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-    <!-- Kolom Kiri: Katalog Menu Minuman (8 Kolom) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Kolom Kiri: Katalog Menu Minuman -->
     <div class="lg:col-span-7 xl:col-span-8 space-y-4">
-        <!-- Kategori Filter Tabs (Horizontal Scrollable on Mobile) -->
-        <div class="flex items-center space-x-2 overflow-x-auto pb-1 sm:pb-2 no-scrollbar -mx-1 px-1">
-            <a href="{{ route('seller.pos', ['category' => 'all']) }}"
-               class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all shadow-sm flex items-center space-x-1 {{ $selectedCategory === 'all' ? 'bg-amber-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200' }}">
-                <span>🍹</span>
-                <span>Semua Menu</span>
-            </a>
-            @foreach($categories as $catKey => $catLabel)
-                <a href="{{ route('seller.pos', ['category' => $catKey]) }}"
-                   class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all shadow-sm flex items-center space-x-1 {{ $selectedCategory === $catKey ? 'bg-amber-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200' }}">
-                    <span>
-                        @if($catKey === 'Coffee') ☕
-                        @elseif($catKey === 'Non-Coffee') 🥛
-                        @elseif($catKey === 'Tea Series') 🍃
-                        @else 🧋
-                        @endif
-                    </span>
-                    <span>{{ $catKey }}</span>
+        <!-- Search Bar & Filter Kategori -->
+        <div class="space-y-3">
+            <!-- Instant Search Input -->
+            <div class="relative">
+                <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input type="text"
+                       id="posSearchInput"
+                       placeholder="Cari menu minuman... (tekan /)"
+                       autocomplete="off"
+                       oninput="filterPosProducts()"
+                       class="w-full pl-10 pr-9 py-2.5 bg-white border border-stone-200 rounded-xl text-xs sm:text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-700 focus:ring-1 focus:ring-amber-700 transition-colors">
+                <button type="button"
+                        id="posSearchClear"
+                        onclick="clearPosSearch()"
+                        class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-xs font-bold p-1"
+                        title="Hapus pencarian">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Kategori Filter Tabs -->
+            <div class="flex items-center space-x-1.5 overflow-x-auto pb-1 no-scrollbar">
+                <a href="{{ route('seller.pos', ['category' => 'all']) }}"
+                   class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors {{ $selectedCategory === 'all' ? 'bg-stone-900 text-white' : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200' }}">
+                    Semua Menu
                 </a>
-            @endforeach
+                @foreach($categories as $catKey => $catLabel)
+                    <a href="{{ route('seller.pos', ['category' => $catKey]) }}"
+                       class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors {{ $selectedCategory === $catKey ? 'bg-stone-900 text-white' : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200' }}">
+                        {{ $catKey }}
+                    </a>
+                @endforeach
+            </div>
         </div>
 
-        <!-- Grid Menu Minuman (2 Kolom di Smartphone, 3 di Desktop) -->
-        <div class="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
+        <!-- Grid Menu Minuman -->
+        <div id="posProductGrid" class="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-3 gap-3">
             @forelse($products as $product)
-                <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+                <div class="pos-product-card bg-white rounded-xl p-3.5 border border-stone-200 hover:border-amber-700/60 transition-colors flex flex-col justify-between group"
+                     data-name="{{ strtolower($product->name . ' ' . $product->category . ' ' . ($product->description ?? '')) }}">
                     <div>
-                        <!-- Badge Kategori & Status Stok -->
-                        <div class="flex items-center justify-between mb-1.5 sm:mb-2">
-                            <span class="px-1.5 sm:px-2 py-0.5 rounded text-[9px] sm:text-[10px] font-bold tracking-wider uppercase
-                                {{ $product->category === 'Coffee' ? 'bg-amber-100 text-amber-800' :
-                                   ($product->category === 'Non-Coffee' ? 'bg-indigo-100 text-indigo-800' :
-                                   ($product->category === 'Tea Series' ? 'bg-emerald-100 text-emerald-800' : 'bg-purple-100 text-purple-800')) }}">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-[11px] font-medium text-stone-500 truncate">
                                 {{ $product->category }}
                             </span>
-
                             @if($product->recipes->isNotEmpty())
-                                <span class="text-[9px] sm:text-[10px] text-slate-400 font-medium hidden sm:inline" title="Resep otomatis memotong bahan baku">
-                                    Resep ⚡
+                                <span class="text-[10px] text-stone-400 hidden sm:inline" title="Stok bahan terhubung otomatis">
+                                    Resep
                                 </span>
                             @endif
                         </div>
 
-                        <!-- Nama & Deskripsi Minuman -->
-                        <h3 class="font-bold text-slate-900 text-xs sm:text-base group-hover:text-amber-700 transition-colors line-clamp-2 leading-tight">
+                        <h3 class="font-bold text-stone-900 text-xs sm:text-sm group-hover:text-amber-800 transition-colors line-clamp-2 leading-snug">
                             {{ $product->name }}
                         </h3>
-                        <p class="text-[10px] sm:text-xs text-slate-500 mt-1 line-clamp-1 sm:line-clamp-2 hidden sm:block">
-                            {{ $product->description ?: 'Minuman segar racikan khas kedai.' }}
-                        </p>
-
-                        <!-- Komposisi Bahan Singkat (SCM Recipe Indicator) -->
-                        @if($product->recipes->isNotEmpty())
-                            <div class="mt-1.5 hidden sm:flex flex-wrap gap-1">
-                                @foreach($product->recipes->take(3) as $r)
-                                    <span class="inline-block px-1 py-0.5 bg-slate-100 text-slate-600 rounded text-[9px]">
-                                        {{ $r->material?->name ?? 'Bahan' }}
-                                    </span>
-                                @endforeach
-                            </div>
+                        @if($product->description)
+                            <p class="text-[11px] text-stone-500 mt-1 line-clamp-1 hidden sm:block">
+                                {{ $product->description }}
+                            </p>
                         @endif
                     </div>
 
                     <!-- Harga & Tombol Tambah -->
-                    <div class="mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-slate-100 flex items-center justify-between">
-                        <div>
-                            <span class="text-[9px] sm:text-xs text-slate-400 block font-medium">Harga</span>
-                            <span class="text-xs sm:text-base font-extrabold text-slate-900 leading-tight">
-                                Rp {{ number_format($product->selling_price, 0, ',', '.') }}
-                            </span>
-                        </div>
+                    <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between gap-2">
+                        <span class="text-xs sm:text-sm font-bold text-stone-900 tabular-nums">
+                            Rp {{ number_format($product->selling_price, 0, ',', '.') }}
+                        </span>
                         <button type="button"
                                 onclick="openVariantModal({{ $product->id }}, '{{ addslashes($product->name) }}', {{ $product->selling_price }})"
-                                class="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-bold text-[11px] sm:text-xs rounded-xl shadow-sm transition-all flex items-center space-x-1">
-                            <span>+ Pesan</span>
+                                class="px-2.5 py-1.5 bg-amber-700 hover:bg-amber-800 active:scale-95 text-white font-semibold text-[11px] sm:text-xs rounded-lg transition-all">
+                            + Tambah
                         </button>
                     </div>
                 </div>
             @empty
-                <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-slate-200">
-                    <p class="text-slate-500 text-xs sm:text-sm">Belum ada menu minuman pada kategori ini.</p>
+                <div class="col-span-full bg-white rounded-xl p-8 text-center border border-stone-200">
+                    <p class="text-stone-500 text-xs sm:text-sm">Belum ada menu minuman pada kategori ini.</p>
                 </div>
             @endforelse
+
+            <!-- Empty state for instant search -->
+            <div id="posSearchEmpty" class="hidden col-span-full bg-white rounded-xl p-8 text-center border border-stone-200">
+                <p class="text-stone-500 text-xs sm:text-sm">Tidak ada menu yang cocok dengan pencarian Anda.</p>
+                <button type="button" onclick="clearPosSearch()" class="mt-2 text-xs font-semibold text-amber-800 hover:underline">
+                    Tampilkan semua menu
+                </button>
+            </div>
         </div>
     </div>
 
     <!-- Kolom Kanan: Keranjang Pesanan Kasir (Desktop & Tablet) -->
-    <div class="hidden lg:block lg:col-span-5 xl:col-span-4 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm sticky top-20">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+    <div class="hidden lg:block lg:col-span-5 xl:col-span-4 bg-white rounded-xl p-5 border border-stone-200 sticky top-20">
+        <div class="flex items-center justify-between border-b border-stone-100 pb-3 mb-4">
             <div class="flex items-center space-x-2">
-                <span class="text-xl">🧾</span>
-                <h2 class="text-base font-bold text-slate-900">Pesanan Aktif</h2>
+                <svg class="w-4 h-4 text-stone-700" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <h2 class="text-sm font-bold text-stone-900">Pesanan Aktif</h2>
             </div>
-            <button type="button" onclick="clearCart()" class="text-xs text-rose-600 hover:text-rose-800 font-semibold">
+            <button type="button" onclick="clearCart()" class="text-xs text-stone-400 hover:text-rose-600 font-semibold transition-colors">
                 Reset
             </button>
         </div>
@@ -108,242 +116,221 @@
             @csrf
 
             <!-- Container Item Keranjang Desktop -->
-            <div id="cartItemsContainerDesktop" class="space-y-3 max-h-[300px] overflow-y-auto pr-1">
-                <div id="emptyCartMessageDesktop" class="py-12 text-center text-slate-400 text-xs">
-                    <span class="text-3xl block mb-2">🥤</span>
-                    Belum ada minuman di keranjang.<br>Pilih menu di sisi kiri untuk memesan.
+            <div id="cartItemsContainerDesktop" class="space-y-2.5 max-h-[290px] overflow-y-auto pr-1">
+                <div id="emptyCartMessageDesktop" class="py-10 text-center text-stone-400 text-xs">
+                    <svg class="w-8 h-8 mx-auto mb-2 text-stone-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                    </svg>
+                    Belum ada item di keranjang.<br>Pilih menu di sebelah kiri.
                 </div>
             </div>
 
             <!-- Kalkulasi Biaya -->
-            <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
-                <div class="flex justify-between text-slate-500">
+            <div class="mt-4 pt-3 border-t border-stone-100 space-y-1.5 text-xs">
+                <div class="flex justify-between text-stone-500">
                     <span>Jumlah Cup</span>
-                    <span id="totalCupsTextDesktop" class="font-bold text-slate-800">0 cup</span>
+                    <span id="totalCupsTextDesktop" class="font-semibold text-stone-800 tabular-nums">0 cup</span>
                 </div>
-                <div class="flex justify-between text-slate-500">
+                <div class="flex justify-between text-stone-500">
                     <span>Potensi Poin Member</span>
-                    <span id="potentialPointsTextDesktop" class="font-bold text-emerald-600">+0 Poin</span>
+                    <span id="potentialPointsTextDesktop" class="font-semibold text-emerald-700 tabular-nums">+0 Poin</span>
                 </div>
-                <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-slate-200">
+                <div class="flex justify-between text-sm font-bold text-stone-900 pt-2 border-t border-stone-200">
                     <span>Total Tagihan</span>
-                    <span id="totalAmountTextDesktop">Rp 0</span>
+                    <span id="totalAmountTextDesktop" class="tabular-nums">Rp 0</span>
                 </div>
             </div>
 
             <!-- Metode Pembayaran -->
-            <div class="mt-4 pt-3 border-t border-slate-100">
-                <label class="block text-xs font-bold text-slate-700 mb-2">Metode Pembayaran</label>
+            <div class="mt-4 pt-3 border-t border-stone-100">
+                <label class="block text-xs font-semibold text-stone-700 mb-2">Metode Pembayaran</label>
                 <div class="grid grid-cols-3 gap-2">
                     <label class="cursor-pointer">
                         <input type="radio" name="payment_method" value="cash" checked class="peer sr-only">
-                        <div class="p-2 text-center rounded-xl border border-slate-200 peer-checked:border-amber-600 peer-checked:bg-amber-50 peer-checked:text-amber-800 text-xs font-bold transition-all">
-                            💵 Tunai
+                        <div class="py-2 px-2 text-center rounded-lg border border-stone-200 peer-checked:border-amber-700 peer-checked:bg-amber-50 peer-checked:text-amber-900 text-xs font-semibold transition-colors">
+                            Tunai
                         </div>
                     </label>
                     <label class="cursor-pointer">
                         <input type="radio" name="payment_method" value="qris" class="peer sr-only">
-                        <div class="p-2 text-center rounded-xl border border-slate-200 peer-checked:border-amber-600 peer-checked:bg-amber-50 peer-checked:text-amber-800 text-xs font-bold transition-all">
-                            📱 QRIS
+                        <div class="py-2 px-2 text-center rounded-lg border border-stone-200 peer-checked:border-amber-700 peer-checked:bg-amber-50 peer-checked:text-amber-900 text-xs font-semibold transition-colors">
+                            QRIS
                         </div>
                     </label>
                     <label class="cursor-pointer">
                         <input type="radio" name="payment_method" value="transfer" class="peer sr-only">
-                        <div class="p-2 text-center rounded-xl border border-slate-200 peer-checked:border-amber-600 peer-checked:bg-amber-50 peer-checked:text-amber-800 text-xs font-bold transition-all">
-                            🏦 Transfer
+                        <div class="py-2 px-2 text-center rounded-lg border border-stone-200 peer-checked:border-amber-700 peer-checked:bg-amber-50 peer-checked:text-amber-900 text-xs font-semibold transition-colors">
+                            Transfer
                         </div>
                     </label>
                 </div>
             </div>
 
             <!-- Kalkulator Uang Tunai & Kembalian -->
-            <div class="mt-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                <div class="flex items-center justify-between text-xs mb-1.5">
-                    <label class="font-bold text-slate-700">Uang Diterima:</label>
+            <div class="mt-3 bg-stone-50 p-3 rounded-lg border border-stone-200">
+                <div class="flex items-center justify-between text-xs mb-2">
+                    <label class="font-semibold text-stone-700">Uang Diterima</label>
                     <input type="number" id="cashReceivedInputDesktop" placeholder="0"
-                           class="w-28 px-2 py-1 text-right font-bold text-slate-900 border border-slate-300 rounded-lg text-xs"
+                           class="w-28 px-2.5 py-1 text-right font-semibold text-stone-900 bg-white border border-stone-300 rounded-md text-xs tabular-nums focus:outline-none focus:border-amber-700"
                            oninput="calculateChange('Desktop')">
                 </div>
-                <div class="flex space-x-1 mt-2">
-                    <button type="button" onclick="setCashExact('Desktop')" class="flex-1 py-1 bg-white border border-slate-300 hover:bg-slate-100 text-[10px] font-bold rounded">
-                        Uang Pas
+                <div class="grid grid-cols-4 gap-1">
+                    <button type="button" onclick="setCashExact('Desktop')" class="py-1 bg-white border border-stone-200 hover:bg-stone-100 text-[11px] font-semibold text-stone-700 rounded">
+                        Pas
                     </button>
-                    <button type="button" onclick="setCash(20000, 'Desktop')" class="flex-1 py-1 bg-white border border-slate-300 hover:bg-slate-100 text-[10px] font-bold rounded">
+                    <button type="button" onclick="setCash(20000, 'Desktop')" class="py-1 bg-white border border-stone-200 hover:bg-stone-100 text-[11px] font-semibold text-stone-700 rounded">
                         20rb
                     </button>
-                    <button type="button" onclick="setCash(50000, 'Desktop')" class="flex-1 py-1 bg-white border border-slate-300 hover:bg-slate-100 text-[10px] font-bold rounded">
+                    <button type="button" onclick="setCash(50000, 'Desktop')" class="py-1 bg-white border border-stone-200 hover:bg-stone-100 text-[11px] font-semibold text-stone-700 rounded">
                         50rb
                     </button>
-                    <button type="button" onclick="setCash(100000, 'Desktop')" class="flex-1 py-1 bg-white border border-slate-300 hover:bg-slate-100 text-[10px] font-bold rounded">
+                    <button type="button" onclick="setCash(100000, 'Desktop')" class="py-1 bg-white border border-stone-200 hover:bg-stone-100 text-[11px] font-semibold text-stone-700 rounded">
                         100rb
                     </button>
                 </div>
-                <div class="flex justify-between items-center text-xs mt-2 pt-2 border-t border-slate-200">
-                    <span class="text-slate-500 font-medium">Kembalian:</span>
-                    <span id="cashChangeTextDesktop" class="font-extrabold text-emerald-700">Rp 0</span>
+                <div class="flex justify-between items-center text-xs mt-2.5 pt-2 border-t border-stone-200">
+                    <span class="text-stone-500 font-medium">Kembalian</span>
+                    <span id="cashChangeTextDesktop" class="font-bold text-emerald-700 tabular-nums">Rp 0</span>
                 </div>
             </div>
 
             <!-- Opsional: Nomor HP Pelanggan -->
             <div class="mt-3">
-                <label class="block text-[11px] font-medium text-slate-600 mb-1">
-                    No. WhatsApp Member (Opsional):
+                <label class="block text-[11px] font-medium text-stone-600 mb-1">
+                    No. WhatsApp Member (Opsional)
                 </label>
                 <input type="text" name="customer_phone" placeholder="08xxxxxxxxxx"
-                       class="w-full px-3 py-1.5 border border-slate-300 rounded-xl text-xs placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-amber-500">
+                       class="w-full px-3 py-1.5 border border-stone-200 rounded-lg text-xs placeholder-stone-400 focus:outline-none focus:border-amber-700">
             </div>
 
             <!-- Tombol Selesaikan Transaksi -->
             <button type="submit" id="btnCheckoutDesktop" disabled
-                    class="w-full mt-4 py-3 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98] text-white font-extrabold text-sm rounded-xl shadow-md transition-all flex items-center justify-center space-x-2">
-                <span>Bayar & Cetak Struk</span>
-                <span>→</span>
+                    class="w-full mt-4 py-2.5 bg-amber-700 hover:bg-amber-800 disabled:opacity-45 disabled:cursor-not-allowed active:scale-[0.99] text-white font-bold text-xs sm:text-sm rounded-lg transition-all flex items-center justify-center space-x-2">
+                <span>Bayar &amp; Cetak Struk</span>
+                <span>&rarr;</span>
             </button>
         </form>
     </div>
 </div>
 
-<!-- ============================================================== -->
-<!-- FLOATING CART BOTTOM BAR (KHUSUS SMARTPHONE)                    -->
-<!-- ============================================================== -->
+<!-- Floating Cart Bar (Smartphone) -->
 <div id="mobileFloatingCartBar"
-     class="lg:hidden fixed bottom-14 inset-x-3 z-30 hidden bg-gradient-to-r from-amber-800 to-amber-950 text-white rounded-2xl p-3 shadow-2xl border border-amber-600/30 flex items-center justify-between transition-all">
-    <div class="flex items-center space-x-2.5">
-        <div class="w-9 h-9 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center text-lg">
-            🥤
-        </div>
-        <div>
-            <span id="floatingCartSummary" class="text-xs font-bold text-amber-200 block">0 Cup</span>
-            <span id="floatingCartTotal" class="text-sm font-black text-white">Rp 0</span>
-        </div>
+     class="lg:hidden fixed bottom-16 inset-x-3 z-30 hidden bg-stone-900 text-white rounded-xl p-3 shadow-lg border border-stone-700 flex items-center justify-between">
+    <div>
+        <span id="floatingCartSummary" class="text-[11px] font-medium text-stone-300 block">0 Cup</span>
+        <span id="floatingCartTotal" class="text-sm font-bold text-white tabular-nums">Rp 0</span>
     </div>
     <button type="button" onclick="openMobileCartDrawer()"
-            class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-amber-950 font-black text-xs rounded-xl shadow-md flex items-center space-x-1.5 active:scale-95 transition-all">
-        <span>Lihat Pesanan & Bayar</span>
-        <span>→</span>
+            class="px-3.5 py-2 bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs rounded-lg active:scale-95 transition-all">
+        Lihat Pesanan &rarr;
     </button>
 </div>
 
-<!-- ============================================================== -->
-<!-- MOBILE CART DRAWER (BOTTOM SHEET KHUSUS SMARTPHONE)            -->
-<!-- ============================================================== -->
-<div id="mobileCartDrawer" class="lg:hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex flex-col justify-end">
-    <div class="bg-white rounded-t-3xl max-h-[85vh] flex flex-col p-5 shadow-2xl border-t border-slate-200 animate-in slide-in-from-bottom">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div class="flex items-center space-x-2">
-                <span class="text-xl">🧾</span>
-                <h3 class="font-bold text-slate-900 text-sm">Pesanan Kasir (Mobile)</h3>
-            </div>
-            <button type="button" onclick="closeMobileCartDrawer()" class="text-slate-400 hover:text-slate-700 font-bold text-lg p-1">✕</button>
+<!-- Mobile Cart Drawer -->
+<div id="mobileCartDrawer" class="lg:hidden fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-50 hidden flex flex-col justify-end">
+    <div class="bg-white rounded-t-2xl max-h-[85vh] flex flex-col p-5 shadow-xl border-t border-stone-200">
+        <div class="flex items-center justify-between pb-3 border-b border-stone-100">
+            <h3 class="font-bold text-stone-900 text-sm">Pesanan Kasir</h3>
+            <button type="button" onclick="closeMobileCartDrawer()" class="text-stone-400 hover:text-stone-700 font-bold text-base p-1">✕</button>
         </div>
 
         <form action="{{ route('seller.pos.checkout') }}" method="POST" id="checkoutFormMobile" onsubmit="return validateCheckout('Mobile')" class="flex flex-col flex-1 overflow-y-auto pt-3">
             @csrf
 
-            <!-- Container Item Keranjang Mobile -->
-            <div id="cartItemsContainerMobile" class="space-y-2.5 max-h-[30vh] overflow-y-auto pr-1">
-                <!-- Javascript will render items here -->
-            </div>
+            <div id="cartItemsContainerMobile" class="space-y-2.5 max-h-[30vh] overflow-y-auto pr-1"></div>
 
-            <!-- Kalkulasi Biaya Mobile -->
-            <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1 text-xs">
-                <div class="flex justify-between text-slate-500">
+            <div class="mt-3 pt-2.5 border-t border-stone-100 space-y-1 text-xs">
+                <div class="flex justify-between text-stone-500">
                     <span>Jumlah Cup</span>
-                    <span id="totalCupsTextMobile" class="font-bold text-slate-800">0 cup</span>
+                    <span id="totalCupsTextMobile" class="font-semibold text-stone-800">0 cup</span>
                 </div>
-                <div class="flex justify-between text-slate-500">
+                <div class="flex justify-between text-stone-500">
                     <span>Potensi Poin Member</span>
-                    <span id="potentialPointsTextMobile" class="font-bold text-emerald-600">+0 Poin</span>
+                    <span id="potentialPointsTextMobile" class="font-semibold text-emerald-700">+0 Poin</span>
                 </div>
-                <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-1.5 border-t border-slate-200">
+                <div class="flex justify-between text-sm font-bold text-stone-900 pt-1.5 border-t border-stone-200">
                     <span>Total Tagihan</span>
                     <span id="totalAmountTextMobile">Rp 0</span>
                 </div>
             </div>
 
-            <!-- Metode Pembayaran Mobile -->
             <div class="mt-3">
-                <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Metode Pembayaran</label>
+                <label class="block text-[11px] font-semibold text-stone-700 mb-1.5">Metode Pembayaran</label>
                 <div class="grid grid-cols-3 gap-2">
                     <label class="cursor-pointer">
                         <input type="radio" name="payment_method" value="cash" checked class="peer sr-only">
-                        <div class="p-2 text-center rounded-xl border border-slate-200 peer-checked:border-amber-600 peer-checked:bg-amber-50 peer-checked:text-amber-800 text-[11px] font-bold">
-                            💵 Tunai
+                        <div class="p-2 text-center rounded-lg border border-stone-200 peer-checked:border-amber-700 peer-checked:bg-amber-50 peer-checked:text-amber-900 text-[11px] font-semibold">
+                            Tunai
                         </div>
                     </label>
                     <label class="cursor-pointer">
                         <input type="radio" name="payment_method" value="qris" class="peer sr-only">
-                        <div class="p-2 text-center rounded-xl border border-slate-200 peer-checked:border-amber-600 peer-checked:bg-amber-50 peer-checked:text-amber-800 text-[11px] font-bold">
-                            📱 QRIS
+                        <div class="p-2 text-center rounded-lg border border-stone-200 peer-checked:border-amber-700 peer-checked:bg-amber-50 peer-checked:text-amber-900 text-[11px] font-semibold">
+                            QRIS
                         </div>
                     </label>
                     <label class="cursor-pointer">
                         <input type="radio" name="payment_method" value="transfer" class="peer sr-only">
-                        <div class="p-2 text-center rounded-xl border border-slate-200 peer-checked:border-amber-600 peer-checked:bg-amber-50 peer-checked:text-amber-800 text-[11px] font-bold">
-                            🏦 Transfer
+                        <div class="p-2 text-center rounded-lg border border-stone-200 peer-checked:border-amber-700 peer-checked:bg-amber-50 peer-checked:text-amber-900 text-[11px] font-semibold">
+                            Transfer
                         </div>
                     </label>
                 </div>
             </div>
 
-            <!-- Kalkulator Uang Tunai Mobile -->
-            <div class="mt-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <div class="mt-2.5 bg-stone-50 p-2.5 rounded-lg border border-stone-200">
                 <div class="flex items-center justify-between text-xs mb-1.5">
-                    <label class="font-bold text-slate-700 text-[11px]">Uang Tunai Diterima:</label>
+                    <label class="font-semibold text-stone-700 text-[11px]">Uang Tunai Diterima</label>
                     <input type="number" id="cashReceivedInputMobile" placeholder="0"
-                           class="w-24 px-2 py-1 text-right font-bold text-slate-900 border border-slate-300 rounded-lg text-xs"
+                           class="w-24 px-2 py-1 text-right font-semibold text-stone-900 bg-white border border-stone-300 rounded text-xs"
                            oninput="calculateChange('Mobile')">
                 </div>
                 <div class="flex space-x-1">
-                    <button type="button" onclick="setCashExact('Mobile')" class="flex-1 py-1 bg-white border border-slate-300 text-[10px] font-bold rounded">Uang Pas</button>
-                    <button type="button" onclick="setCash(20000, 'Mobile')" class="flex-1 py-1 bg-white border border-slate-300 text-[10px] font-bold rounded">20rb</button>
-                    <button type="button" onclick="setCash(50000, 'Mobile')" class="flex-1 py-1 bg-white border border-slate-300 text-[10px] font-bold rounded">50rb</button>
-                    <button type="button" onclick="setCash(100000, 'Mobile')" class="flex-1 py-1 bg-white border border-slate-300 text-[10px] font-bold rounded">100rb</button>
+                    <button type="button" onclick="setCashExact('Mobile')" class="flex-1 py-1 bg-white border border-stone-200 text-[10px] font-semibold rounded">Pas</button>
+                    <button type="button" onclick="setCash(20000, 'Mobile')" class="flex-1 py-1 bg-white border border-stone-200 text-[10px] font-semibold rounded">20rb</button>
+                    <button type="button" onclick="setCash(50000, 'Mobile')" class="flex-1 py-1 bg-white border border-stone-200 text-[10px] font-semibold rounded">50rb</button>
+                    <button type="button" onclick="setCash(100000, 'Mobile')" class="flex-1 py-1 bg-white border border-stone-200 text-[10px] font-semibold rounded">100rb</button>
                 </div>
-                <div class="flex justify-between items-center text-xs mt-1.5 pt-1.5 border-t border-slate-200">
-                    <span class="text-slate-500 font-medium text-[11px]">Kembalian:</span>
-                    <span id="cashChangeTextMobile" class="font-extrabold text-emerald-700 text-xs">Rp 0</span>
+                <div class="flex justify-between items-center text-xs mt-1.5 pt-1.5 border-t border-stone-200">
+                    <span class="text-stone-500 font-medium text-[11px]">Kembalian</span>
+                    <span id="cashChangeTextMobile" class="font-bold text-emerald-700 text-xs">Rp 0</span>
                 </div>
             </div>
 
-            <!-- Opsional No WhatsApp -->
             <div class="mt-2">
                 <input type="text" name="customer_phone" placeholder="No. WhatsApp Member (Opsional)"
-                       class="w-full px-3 py-1.5 border border-slate-300 rounded-xl text-xs">
+                       class="w-full px-3 py-1.5 border border-stone-200 rounded-lg text-xs">
             </div>
 
             <button type="submit" id="btnCheckoutMobile"
-                    class="w-full mt-3 py-3 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-black text-xs rounded-xl shadow-md">
-                Selesaikan Pembayaran & Cetak Struk →
+                    class="w-full mt-3 py-2.5 bg-amber-700 hover:bg-amber-800 active:scale-95 text-white font-bold text-xs rounded-lg">
+                Bayar &amp; Cetak Struk &rarr;
             </button>
         </form>
     </div>
 </div>
 
-<!-- ============================================================== -->
-<!-- MODAL PILIH VARIAN MINUMAN (MOBILE BOTTOM SHEET & DESKTOP)     -->
-<!-- ============================================================== -->
-<div id="variantModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-3.5 max-h-[90vh] overflow-y-auto">
-        <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+<!-- Modal Pilih Varian Minuman -->
+<div id="variantModal" class="fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-stone-200 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center border-b border-stone-100 pb-3">
             <div>
-                <h3 id="modalProductName" class="text-sm sm:text-base font-bold text-slate-900">Nama Minuman</h3>
-                <p id="modalProductPrice" class="text-xs font-semibold text-amber-700">Rp 0</p>
+                <h3 id="modalProductName" class="text-sm sm:text-base font-bold text-stone-900">Nama Minuman</h3>
+                <p id="modalProductPrice" class="text-xs font-semibold text-amber-800">Rp 0</p>
             </div>
-            <button type="button" onclick="closeVariantModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg p-1">✕</button>
+            <button type="button" onclick="closeVariantModal()" class="text-stone-400 hover:text-stone-700 font-bold text-base p-1">✕</button>
         </div>
 
         <input type="hidden" id="modalProductId">
         <input type="hidden" id="modalBasePrice">
 
-        <!-- Opsi Sugar Level -->
         <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Tingkat Manis (Sugar Level)</label>
+            <label class="block text-xs font-semibold text-stone-700 mb-1.5">Tingkat Manis (Sugar Level)</label>
             <div class="grid grid-cols-3 gap-1.5">
                 @foreach($variants['sugar_levels'] ?? [] as $sKey => $sLabel)
                     <label class="cursor-pointer">
                         <input type="radio" name="modal_sugar" value="{{ $sKey }}" {{ $loop->first ? 'checked' : '' }} class="peer sr-only">
-                        <div class="p-2 text-center rounded-xl border border-slate-200 peer-checked:border-amber-600 peer-checked:bg-amber-50 peer-checked:text-amber-900 text-[11px] font-bold transition-all">
+                        <div class="p-2 text-center rounded-lg border border-stone-200 peer-checked:border-amber-700 peer-checked:bg-amber-50 peer-checked:text-amber-900 text-[11px] font-semibold transition-colors">
                             {{ $sKey }}
                         </div>
                     </label>
@@ -351,14 +338,13 @@
             </div>
         </div>
 
-        <!-- Opsi Ice Level -->
         <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Tingkat Dingin (Ice Level)</label>
+            <label class="block text-xs font-semibold text-stone-700 mb-1.5">Tingkat Dingin (Ice Level)</label>
             <div class="grid grid-cols-3 gap-1.5">
                 @foreach($variants['ice_levels'] ?? [] as $iKey => $iLabel)
                     <label class="cursor-pointer">
                         <input type="radio" name="modal_ice" value="{{ $iKey }}" {{ $loop->first ? 'checked' : '' }} class="peer sr-only">
-                        <div class="p-2 text-center rounded-xl border border-slate-200 peer-checked:border-amber-600 peer-checked:bg-amber-50 peer-checked:text-amber-900 text-[11px] font-bold transition-all">
+                        <div class="p-2 text-center rounded-lg border border-stone-200 peer-checked:border-amber-700 peer-checked:bg-amber-50 peer-checked:text-amber-900 text-[11px] font-semibold transition-colors">
                             {{ $iKey }}
                         </div>
                     </label>
@@ -366,20 +352,19 @@
             </div>
         </div>
 
-        <!-- Opsi Topping -->
         <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Ekstra Topping (Opsional)</label>
+            <label class="block text-xs font-semibold text-stone-700 mb-1.5">Ekstra Topping (Opsional)</label>
             <div class="grid grid-cols-2 gap-1.5">
                 <label class="cursor-pointer">
                     <input type="radio" name="modal_topping" value="" checked class="peer sr-only">
-                    <div class="p-2 text-center rounded-xl border border-slate-200 peer-checked:border-amber-600 peer-checked:bg-amber-50 peer-checked:text-amber-900 text-[11px] font-medium">
+                    <div class="p-2 text-center rounded-lg border border-stone-200 peer-checked:border-amber-700 peer-checked:bg-amber-50 peer-checked:text-amber-900 text-[11px] font-medium">
                         Tanpa Topping
                     </div>
                 </label>
                 @foreach($variants['toppings'] ?? [] as $tName => $tPrice)
                     <label class="cursor-pointer">
                         <input type="radio" name="modal_topping" value="{{ $tName }}" data-price="{{ $tPrice }}" class="peer sr-only">
-                        <div class="p-2 text-center rounded-xl border border-slate-200 peer-checked:border-amber-600 peer-checked:bg-amber-50 peer-checked:text-amber-900 text-[11px] font-medium">
+                        <div class="p-2 text-center rounded-lg border border-stone-200 peer-checked:border-amber-700 peer-checked:bg-amber-50 peer-checked:text-amber-900 text-[11px] font-medium">
                             {{ $tName }} (+{{ number_format($tPrice, 0, ',', '.') }})
                         </div>
                     </label>
@@ -387,19 +372,17 @@
             </div>
         </div>
 
-        <!-- Catatan Tambahan -->
         <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Catatan Khusus</label>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Catatan Khusus</label>
             <input type="text" id="modalNotes" placeholder="Contoh: Pisah es, jangan terlalu manis"
-                   class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-1 focus:ring-amber-500">
+                   class="w-full px-3 py-2 border border-stone-200 rounded-lg text-xs focus:outline-none focus:border-amber-700">
         </div>
 
-        <!-- Tombol Masukkan Keranjang -->
         <div class="pt-2 flex space-x-2">
-            <button type="button" onclick="closeVariantModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl">
+            <button type="button" onclick="closeVariantModal()" class="flex-1 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-xs rounded-lg">
                 Batal
             </button>
-            <button type="button" onclick="confirmAddToCart()" class="flex-1 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow-md">
+            <button type="button" onclick="confirmAddToCart()" class="flex-1 py-2.5 bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs rounded-lg">
                 + Tambah ke Pesanan
             </button>
         </div>
@@ -410,6 +393,49 @@
 <script>
     let cart = [];
     let currentModalProduct = null;
+
+    // Instant Search POS
+    function filterPosProducts() {
+        const input = document.getElementById('posSearchInput');
+        const clearBtn = document.getElementById('posSearchClear');
+        const emptyState = document.getElementById('posSearchEmpty');
+        const cards = document.querySelectorAll('.pos-product-card');
+        if (!input) return;
+
+        const keyword = input.value.trim().toLowerCase();
+        if (clearBtn) clearBtn.classList.toggle('hidden', keyword.length === 0);
+
+        let visibleCount = 0;
+        cards.forEach(card => {
+            const haystack = card.dataset.name || '';
+            const match = keyword === '' || haystack.includes(keyword);
+            card.classList.toggle('hidden', !match);
+            if (match) visibleCount++;
+        });
+
+        if (emptyState && cards.length > 0) {
+            emptyState.classList.toggle('hidden', visibleCount > 0);
+        }
+    }
+
+    function clearPosSearch() {
+        const input = document.getElementById('posSearchInput');
+        if (input) {
+            input.value = '';
+            filterPosProducts();
+            input.focus();
+        }
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+            const input = document.getElementById('posSearchInput');
+            if (input) {
+                e.preventDefault();
+                input.focus();
+            }
+        }
+    });
 
     function openVariantModal(productId, productName, productPrice) {
         currentModalProduct = { id: productId, name: productName, price: productPrice };
@@ -498,7 +524,6 @@
         renderCartTarget('Desktop');
         renderCartTarget('Mobile');
 
-        // Floating Cart Bar di Layar HP
         const floatingBar = document.getElementById('mobileFloatingCartBar');
         if (cart.length > 0) {
             floatingBar.classList.remove('hidden');
@@ -544,28 +569,28 @@
             totalCups += item.quantity;
 
             const div = document.createElement('div');
-            div.className = 'p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-1.5';
+            div.className = 'p-2.5 bg-stone-50 border border-stone-200 rounded-lg text-xs space-y-1.5';
             div.innerHTML = `
-                <div class="flex justify-between items-start">
+                <div class="flex justify-between items-start gap-2">
                     <div>
-                        <strong class="text-slate-900 font-bold block">${item.name}</strong>
-                        <span class="text-[11px] text-slate-500">Rp ${Number(item.unitPrice).toLocaleString('id-ID')}</span>
+                        <strong class="text-stone-900 font-semibold block">${item.name}</strong>
+                        <span class="text-[11px] text-stone-500 tabular-nums">Rp ${Number(item.unitPrice).toLocaleString('id-ID')}</span>
                     </div>
-                    <span class="font-extrabold text-slate-900">Rp ${Number(subtotal).toLocaleString('id-ID')}</span>
+                    <span class="font-bold text-stone-900 tabular-nums">Rp ${Number(subtotal).toLocaleString('id-ID')}</span>
                 </div>
-                <div class="text-[10px] text-slate-500 flex flex-wrap gap-1">
-                    <span class="bg-amber-100 text-amber-800 px-1 rounded">${item.ice}</span>
-                    <span class="bg-blue-100 text-blue-800 px-1 rounded">${item.sugar}</span>
-                    ${item.topping ? `<span class="bg-purple-100 text-purple-800 px-1 rounded">+${item.topping}</span>` : ''}
-                    ${item.notes ? `<span class="italic text-slate-400">"${item.notes}"</span>` : ''}
+                <div class="text-[10px] text-stone-500 flex flex-wrap gap-1">
+                    <span class="bg-white border border-stone-200 text-stone-600 px-1.5 py-0.5 rounded">${item.ice}</span>
+                    <span class="bg-white border border-stone-200 text-stone-600 px-1.5 py-0.5 rounded">${item.sugar}</span>
+                    ${item.topping ? `<span class="bg-amber-50 border border-amber-200 text-amber-800 px-1.5 py-0.5 rounded">+${item.topping}</span>` : ''}
+                    ${item.notes ? `<span class="italic text-stone-400">"${item.notes}"</span>` : ''}
                 </div>
-                <div class="flex justify-between items-center pt-1 border-t border-slate-200">
+                <div class="flex justify-between items-center pt-1 border-t border-stone-200/80">
                     <div class="flex items-center space-x-1.5">
-                        <button type="button" onclick="changeQty(${index}, -1)" class="w-6 h-6 bg-white border border-slate-300 rounded font-bold hover:bg-slate-100 flex items-center justify-center">-</button>
-                        <span class="font-bold text-xs px-1">${item.quantity}</span>
-                        <button type="button" onclick="changeQty(${index}, 1)" class="w-6 h-6 bg-white border border-slate-300 rounded font-bold hover:bg-slate-100 flex items-center justify-center">+</button>
+                        <button type="button" onclick="changeQty(${index}, -1)" class="w-6 h-6 bg-white border border-stone-300 rounded font-bold hover:bg-stone-100 flex items-center justify-center">-</button>
+                        <span class="font-semibold text-xs px-1 tabular-nums">${item.quantity}</span>
+                        <button type="button" onclick="changeQty(${index}, 1)" class="w-6 h-6 bg-white border border-stone-300 rounded font-bold hover:bg-stone-100 flex items-center justify-center">+</button>
                     </div>
-                    <button type="button" onclick="changeQty(${index}, -999)" class="text-rose-500 hover:text-rose-700 text-[11px] font-medium">Hapus</button>
+                    <button type="button" onclick="changeQty(${index}, -999)" class="text-stone-400 hover:text-rose-600 text-[11px] font-medium">Hapus</button>
                 </div>
 
                 <input type="hidden" name="items[${index}][product_id]" value="${item.productId}">
@@ -600,10 +625,10 @@
 
         if (change >= 0) {
             changeEl.innerText = 'Rp ' + Number(change).toLocaleString('id-ID');
-            changeEl.className = 'font-extrabold text-emerald-700 text-xs';
+            changeEl.className = 'font-bold text-emerald-700 text-xs tabular-nums';
         } else {
             changeEl.innerText = 'Kurang Rp ' + Number(Math.abs(change)).toLocaleString('id-ID');
-            changeEl.className = 'font-extrabold text-rose-600 text-xs';
+            changeEl.className = 'font-bold text-rose-600 text-xs tabular-nums';
         }
     }
 
