@@ -99,7 +99,7 @@
     </div>
 
     <!-- Kolom Kanan: Keranjang Pesanan Kasir (Desktop & Tablet) -->
-    <div class="hidden lg:block lg:col-span-5 xl:col-span-4 bg-white rounded-xl p-5 border border-stone-200 sticky top-20">
+    <div class="hidden lg:block lg:col-span-5 xl:col-span-4 bg-white rounded-xl p-5 border border-stone-200 sticky top-6">
         <div class="flex items-center justify-between border-b border-stone-100 pb-3 mb-4">
             <div class="flex items-center space-x-2">
                 <svg class="w-4 h-4 text-stone-700" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
