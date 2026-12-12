@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\CashFlow;
 use App\Models\Material;
 use App\Models\Product;
 use App\Models\StockMovement;
@@ -61,7 +60,9 @@ class AnalyticsTest extends TestCase
             'is_active' => true,
         ]);
 
-        // 2. Buat Transaksi Penjualan
+        // 2. Buat Transaksi Penjualan (dibuat pada jam 14:00 agar uji jam tersibuk valid)
+        $this->travelTo(Carbon::today()->setHour(14)->setMinute(0));
+
         $transaction = Transaction::create([
             'invoice_code' => 'INV-20261125-001',
             'total_amount' => 36000,
@@ -72,7 +73,6 @@ class AnalyticsTest extends TestCase
             'claim_token' => 'TOKEN1',
             'claim_status' => 'unclaimed',
             'potential_points' => 3,
-            'created_at' => Carbon::today()->setHour(14), // jam 14:00
         ]);
 
         TransactionItem::create([
@@ -90,7 +90,7 @@ class AnalyticsTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Rp 36.000'); // Total Omzet
-        $response->assertSee('2 Cup'); // Volume Penjualan
+        $response->assertSeeText('2 Cup'); // Volume Penjualan
         $response->assertSee('Kopi Susu Aren Gula Jawa'); // Best Seller
         $response->assertSee('14:00 - 15:00'); // Jam Tersibuk
     }
