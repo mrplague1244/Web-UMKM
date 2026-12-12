@@ -45,7 +45,7 @@
                         {{ $customer->tier }} Member
                     </span>
                 </div>
-                <p class="text-xs text-stone-300 mt-1">{{ $customer->phone }} · Bergabung sejak {{ $customer->created_at->format('d M Y') }}</p>
+                <p class="text-xs text-stone-300 mt-1">{{ $customer->phone_local }} · Bergabung sejak {{ $customer->created_at->format('d M Y') }}</p>
             </div>
         </div>
 
@@ -202,7 +202,7 @@
     function openEditCustomerModal(customer) {
         document.getElementById('formEditCustomer').action = '/seller/crm/customer/' + customer.id;
         document.getElementById('editCustomerName').value = customer.name;
-        document.getElementById('editCustomerPhone').value = customer.phone;
+        document.getElementById('editCustomerPhone').value = customer.phone_local || customer.phone;
         document.getElementById('editCustomerEmail').value = customer.email || '';
         openModal('modalEditCustomer');
     }

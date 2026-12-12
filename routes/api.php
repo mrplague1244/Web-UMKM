@@ -2,8 +2,6 @@
 
 use App\Models\Customer;
 use App\Models\Product;
-use App\Models\Transaction;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -22,9 +20,10 @@ Route::get('/products', function () {
 
 // Info Profil Member
 Route::get('/customer/{phone}', function ($phone) {
-    $customer = Customer::where('phone', $phone)->with('loyaltyLogs')->first();
-    if (!$customer) {
+    $customer = Customer::wherePhone($phone)->with('loyaltyLogs')->first();
+    if (! $customer) {
         return response()->json(['success' => false, 'message' => 'Pelanggan tidak ditemukan'], 404);
     }
+
     return response()->json(['success' => true, 'data' => $customer]);
 });

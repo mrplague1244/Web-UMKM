@@ -47,10 +47,6 @@
         <h3 class="font-bold text-stone-900 text-xs px-1">Daftar Member</h3>
         @forelse($customers as $c)
             @php
-                $cleanPhone = preg_replace('/[^0-9]/', '', $c->phone);
-                if (str_starts_with($cleanPhone, '0')) {
-                    $cleanPhone = '62' . substr($cleanPhone, 1);
-                }
                 $msgThankYou = rawurlencode(str_replace(
                     ['{name}', '{store}', '{points}'],
                     [$c->name, config('beverage.store.name'), $c->total_points],
@@ -68,7 +64,7 @@
                         <a href="{{ route('seller.crm.detail', $c->id) }}" class="font-bold text-stone-900 text-sm hover:text-amber-800 block">
                             {{ $c->name }}
                         </a>
-                        <span class="text-xs font-mono text-stone-500">{{ $c->phone }}</span>
+                        <span class="text-xs font-mono text-stone-500">{{ $c->phone_local }}</span>
                     </div>
                     <div>
                         @if($c->tier === 'VIP')
@@ -89,11 +85,11 @@
                 </div>
 
                 <div class="grid grid-cols-3 gap-1.5 pt-1">
-                    <a href="https://wa.me/{{ $cleanPhone }}?text={{ $msgThankYou }}" target="_blank"
+                    <a href="https://wa.me/{{ $c->phone }}?text={{ $msgThankYou }}" target="_blank"
                        class="py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-[11px] font-semibold text-center transition-colors">
                         WA Sapa
                     </a>
-                    <a href="https://wa.me/{{ $cleanPhone }}?text={{ $msgPromo }}" target="_blank"
+                    <a href="https://wa.me/{{ $c->phone }}?text={{ $msgPromo }}" target="_blank"
                        class="py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-lg text-[11px] font-semibold text-center transition-colors">
                         WA Promo
                     </a>
@@ -143,10 +139,6 @@
                 <tbody class="divide-y divide-stone-100">
                     @forelse($customers as $c)
                         @php
-                            $cleanPhone = preg_replace('/[^0-9]/', '', $c->phone);
-                            if (str_starts_with($cleanPhone, '0')) {
-                                $cleanPhone = '62' . substr($cleanPhone, 1);
-                            }
                             $msgThankYou = rawurlencode(str_replace(
                                 ['{name}', '{store}', '{points}'],
                                 [$c->name, config('beverage.store.name'), $c->total_points],
@@ -164,7 +156,7 @@
                                     {{ $c->name }}
                                 </a>
                             </td>
-                            <td class="py-3 px-4 font-mono text-stone-600">{{ $c->phone }}</td>
+                            <td class="py-3 px-4 font-mono text-stone-600">{{ $c->phone_local }}</td>
                             <td class="py-3 px-4 text-center">
                                 @if($c->tier === 'VIP')
                                     <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-stone-900 text-amber-400">VIP</span>
@@ -185,11 +177,11 @@
                                 </span>
                             </td>
                             <td class="py-3 px-4 text-right space-x-1">
-                                <a href="https://wa.me/{{ $cleanPhone }}?text={{ $msgThankYou }}" target="_blank"
+                                <a href="https://wa.me/{{ $c->phone }}?text={{ $msgThankYou }}" target="_blank"
                                    class="inline-flex px-2 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded text-[11px] font-semibold transition-colors">
                                     WA Sapa
                                 </a>
-                                <a href="https://wa.me/{{ $cleanPhone }}?text={{ $msgPromo }}" target="_blank"
+                                <a href="https://wa.me/{{ $c->phone }}?text={{ $msgPromo }}" target="_blank"
                                    class="inline-flex px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded text-[11px] font-semibold transition-colors">
                                     Promo
                                 </a>
@@ -296,7 +288,7 @@
     function openEditCustomerModal(customer) {
         document.getElementById('formEditCustomer').action = '/seller/crm/customer/' + customer.id;
         document.getElementById('editCustomerName').value = customer.name;
-        document.getElementById('editCustomerPhone').value = customer.phone;
+        document.getElementById('editCustomerPhone').value = customer.phone_local || customer.phone;
         document.getElementById('editCustomerEmail').value = customer.email || '';
         openModal('modalEditCustomer');
     }
