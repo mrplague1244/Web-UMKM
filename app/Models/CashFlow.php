@@ -15,6 +15,7 @@ class CashFlow extends Model
         'amount',
         'description',
         'transaction_id',
+        'cash_shift_id',
         'transaction_date',
     ];
 
@@ -26,5 +27,10 @@ class CashFlow extends Model
     public function transaction()
     {
         return $this->belongsTo(Transaction::class);
+    }
+
+    public function cashShift()
+    {
+        return $this->belongsTo(CashShift::class);
     }
 }

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CashShiftController;
 use App\Http\Controllers\CrmController;
 use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\ErpController;
@@ -43,6 +44,13 @@ Route::prefix('seller')->middleware('auth')->group(function () {
         Route::post('/pos/checkout', [PosController::class, 'checkout'])->name('seller.pos.checkout');
         Route::get('/pos/receipt/{id}', [PosController::class, 'getReceipt'])->name('seller.pos.receipt');
         Route::get('/pos/payment-status/{id}', [PosController::class, 'getPaymentStatus'])->name('seller.pos.payment.status');
+
+        // Kas & Tutup Kas (shift kasir): owner & kasir
+        Route::get('/shift', [CashShiftController::class, 'index'])->name('seller.shift');
+        Route::post('/shift/open', [CashShiftController::class, 'store'])->name('seller.shift.open');
+        Route::post('/shift/{shift}/close', [CashShiftController::class, 'close'])->name('seller.shift.close');
+        Route::post('/shift/{shift}/cash-out', [CashShiftController::class, 'storeCashOut'])->name('seller.shift.cash-out');
+        Route::get('/shift/{shift}/print', [CashShiftController::class, 'print'])->name('seller.shift.print');
     });
 
     // 2-5. Manajemen SCM, ERP, CRM, & Analisis: khusus owner

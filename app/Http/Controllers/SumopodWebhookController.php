@@ -81,6 +81,7 @@ class SumopodWebhookController extends Controller
                     'amount'           => $transaction->total_amount,
                     'description'      => "Pembayaran QRIS (Sumopod) - {$transaction->invoice_code}",
                     'transaction_id'   => $transaction->id,
+                    'cash_shift_id'    => $transaction->cash_shift_id,
                     'transaction_date' => now()->toDateString(),
                 ]);
             }
