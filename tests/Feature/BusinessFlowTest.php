@@ -178,7 +178,7 @@ class BusinessFlowTest extends TestCase
         $response->assertSessionHas('success');
 
         // 3. Verifikasi Customer & Poin
-        $customer = Customer::where('phone', '081299998888')->first();
+        $customer = Customer::where('phone', '6281299998888')->first();
         $this->assertNotNull($customer);
         $this->assertEquals(6, $customer->total_points);
         $this->assertEquals('Silver', $customer->tier); // >= 5 poin = Silver

@@ -475,7 +475,7 @@ class CrudOperationsTest extends TestCase
 
         $updated = $customer->fresh();
         $this->assertEquals('Fajar Nugroho Pratama', $updated->name);
-        $this->assertEquals('087799887766', $updated->phone);
+        $this->assertEquals('6287799887766', $updated->phone);
         $this->assertEquals('fajar.pratama@new.com', $updated->email);
     }
 }

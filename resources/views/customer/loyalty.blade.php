@@ -34,7 +34,7 @@
                         {{ $store['name'] ?? 'Kopi & Teh Nusantara' }}
                     </span>
                     <h2 class="text-xl font-black mt-0.5">{{ $customer->name }}</h2>
-                    <p class="text-xs text-slate-300 font-mono">{{ $customer->phone }}</p>
+                    <p class="text-xs text-slate-300 font-mono">{{ $customer->phone_local }}</p>
                 </div>
                 <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/20 backdrop-blur-md border border-white/20 text-white">
                     ⭐ {{ $customer->tier }}
