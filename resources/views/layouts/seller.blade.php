@@ -87,11 +87,9 @@
 @php
     $userRole = auth()->user()?->role ?? 'cashier';
 
-    // Peringatan stok hanya relevan untuk pemilik, satu-satunya peran yang
-    // boleh membuka halaman SCM dan melakukan restock.
-    $lowStockAlerts = $userRole === 'owner'
-        ? \App\Models\Material::where('is_active', true)->whereRaw('stock <= min_stock')->get()
-        : collect();
+    // Peringatan stok ditampilkan ke semua peran. Tautan restock hanya untuk
+    // owner karena hanya owner yang bisa membuka halaman SCM.
+    $lowStockAlerts = \App\Models\Material::where('is_active', true)->whereRaw('stock <= min_stock')->get();
 
     $navItems = [
         [
@@ -365,9 +363,15 @@
                         <span class="font-semibold flex-shrink-0">Stok menipis:</span>
                         <span class="truncate text-amber-800">{{ $lowStockAlerts->pluck('name')->implode(', ') }}</span>
                     </div>
-                    <a href="{{ route('seller.scm') }}#tab-restock" class="font-semibold text-amber-900 hover:underline flex-shrink-0">
-                        Restock &rarr;
-                    </a>
+                    @if($userRole === 'owner')
+                        <a href="{{ route('seller.scm') }}#tab-restock" class="font-semibold text-amber-900 hover:underline flex-shrink-0">
+                            Restock &rarr;
+                        </a>
+                    @else
+                        <span class="font-medium text-amber-800/80 flex-shrink-0">
+                            Laporkan ke owner
+                        </span>
+                    @endif
                 </div>
             </div>
         @endif
