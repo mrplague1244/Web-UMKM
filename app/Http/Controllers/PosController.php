@@ -10,6 +10,7 @@ use App\Models\StockMovement;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
 use App\Services\SumopodService;
+use App\Support\PhoneNumber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -128,10 +129,11 @@ class PosController extends Controller
 
             // 2. Hubungkan customer jika ada nomor telepon di kasir
             $customerId = null;
-            if ($request->filled('customer_phone')) {
+            $customerPhone = PhoneNumber::normalize($request->input('customer_phone'));
+            if ($customerPhone !== null) {
                 $customer = Customer::firstOrCreate(
-                    ['phone' => $request->customer_phone],
-                    ['name' => 'Pelanggan ' . substr($request->customer_phone, -4)]
+                    ['phone' => $customerPhone],
+                    ['name' => 'Pelanggan ' . substr($customerPhone, -4)]
                 );
                 $customerId = $customer->id;
             }

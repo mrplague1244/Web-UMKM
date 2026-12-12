@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Customer;
 use App\Models\LoyaltyLog;
 use App\Models\Transaction;
+use App\Rules\ValidPhoneNumber;
+use App\Support\PhoneNumber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -26,9 +28,12 @@ class CustomerPortalController extends Controller
      */
     public function processClaim(Request $request)
     {
+        // Simpan nomor dalam format kanonik agar pelanggan lama tetap dikenali.
+        $request->merge(['phone' => PhoneNumber::normalize($request->input('phone'))]);
+
         $request->validate([
             'claim_token' => 'required|string',
-            'phone' => 'required|string|min:9',
+            'phone' => ['required', 'string', new ValidPhoneNumber],
             'name' => 'required|string|max:255',
         ]);
 
@@ -89,8 +94,8 @@ class CustomerPortalController extends Controller
      */
     public function loyaltyView($phone)
     {
-        $customer = Customer::where('phone', $phone)
-            ->with(['transactions.items', 'loyaltyLogs' => fn($q) => $q->latest()])
+        $customer = Customer::wherePhone($phone)
+            ->with(['transactions.items', 'loyaltyLogs' => fn ($q) => $q->latest()])
             ->firstOrFail();
 
         $store = config('beverage.store', []);

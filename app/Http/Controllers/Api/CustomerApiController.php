@@ -7,6 +7,8 @@ use App\Models\Customer;
 use App\Models\LoyaltyLog;
 use App\Models\Product;
 use App\Models\Transaction;
+use App\Rules\ValidPhoneNumber;
+use App\Support\PhoneNumber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -34,9 +36,11 @@ class CustomerApiController extends Controller
      */
     public function register(Request $request)
     {
+        $request->merge(['phone' => PhoneNumber::normalize($request->input('phone'))]);
+
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:100',
-            'phone' => 'required|string|max:20|unique:customers,phone',
+            'phone' => ['required', 'string', 'max:20', new ValidPhoneNumber, 'unique:customers,phone'],
             'email' => 'nullable|email|max:100|unique:customers,email',
             'password' => 'required|string|min:6',
         ]);
@@ -90,7 +94,7 @@ class CustomerApiController extends Controller
             ], 422);
         }
 
-        $customer = Customer::where('phone', $request->phone)->first();
+        $customer = Customer::wherePhone($request->phone)->first();
 
         if (!$customer || !Hash::check($request->password, $customer->password)) {
             return response()->json([

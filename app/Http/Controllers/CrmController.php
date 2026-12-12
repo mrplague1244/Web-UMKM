@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Customer;
 use App\Models\LoyaltyLog;
+use App\Rules\ValidPhoneNumber;
+use App\Support\PhoneNumber;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -60,9 +62,12 @@ class CrmController extends Controller
      */
     public function storeCustomer(Request $request)
     {
+        // Normalisasi lebih dulu supaya cek unik membandingkan format yang sama.
+        $request->merge(['phone' => PhoneNumber::normalize($request->input('phone'))]);
+
         $request->validate([
             'name' => 'required|string|max:255',
-            'phone' => 'required|string|unique:customers,phone',
+            'phone' => ['required', 'string', new ValidPhoneNumber, 'unique:customers,phone'],
             'email' => 'nullable|email',
         ]);
 
@@ -84,9 +89,11 @@ class CrmController extends Controller
     {
         $customer = Customer::findOrFail($id);
 
+        $request->merge(['phone' => PhoneNumber::normalize($request->input('phone'))]);
+
         $request->validate([
             'name' => 'required|string|max:255',
-            'phone' => ['required', 'string', Rule::unique('customers', 'phone')->ignore($customer->id)],
+            'phone' => ['required', 'string', new ValidPhoneNumber, Rule::unique('customers', 'phone')->ignore($customer->id)],
             'email' => 'nullable|email',
         ]);
 
