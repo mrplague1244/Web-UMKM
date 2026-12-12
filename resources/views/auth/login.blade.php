@@ -91,33 +91,33 @@
                 </button>
             </form>
 
-            <!-- Demo Credentials -->
-            <div class="pt-4 border-t border-stone-100 space-y-2">
-                <span class="text-[10px] font-semibold text-stone-400 uppercase tracking-wider block text-center">
-                    Akun Demo (Klik untuk Isi Otomatis)
-                </span>
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="fillDemo('owner@umkm.com', 'password')"
-                            class="p-2.5 bg-stone-50 hover:bg-amber-50/70 border border-stone-200 hover:border-amber-300 rounded-lg text-left transition-colors">
-                        <span class="font-semibold text-[11px] text-stone-900 block">Owner / Pemilik</span>
-                        <span class="text-[10px] text-stone-500 block">owner@umkm.com</span>
-                    </button>
-                    <button type="button" onclick="fillDemo('kasir@umkm.com', 'password')"
-                            class="p-2.5 bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-lg text-left transition-colors">
-                        <span class="font-semibold text-[11px] text-stone-900 block">Kasir Toko</span>
-                        <span class="text-[10px] text-stone-500 block">kasir@umkm.com</span>
-                    </button>
+            <!-- Demo Credentials (hanya tampil di lingkungan lokal/pengujian) -->
+            @if (app()->environment(['local', 'testing']))
+                <div class="pt-4 border-t border-stone-100 space-y-2">
+                    <span class="text-[10px] font-semibold text-stone-400 uppercase tracking-wider block text-center">
+                        Akun Demo (Klik untuk Isi Otomatis)
+                    </span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="fillDemo('owner@umkm.com', 'password')"
+                                class="p-2.5 bg-stone-50 hover:bg-amber-50/70 border border-stone-200 hover:border-amber-300 rounded-lg text-left transition-colors">
+                            <span class="font-semibold text-[11px] text-stone-900 block">Owner / Pemilik</span>
+                            <span class="text-[10px] text-stone-500 block">owner@umkm.com</span>
+                        </button>
+                        <button type="button" onclick="fillDemo('kasir@umkm.com', 'password')"
+                                class="p-2.5 bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-lg text-left transition-colors">
+                            <span class="font-semibold text-[11px] text-stone-900 block">Kasir Toko</span>
+                            <span class="text-[10px] text-stone-500 block">kasir@umkm.com</span>
+                        </button>
+                    </div>
                 </div>
-            </div>
+            @endif
         </div>
 
         <!-- Footer Links -->
         <div class="text-center space-y-1.5 text-xs text-stone-500">
             <p>
-                Belum punya akun?
-                <a href="{{ route('register') }}" class="font-semibold text-amber-800 hover:underline">
-                    Daftar Akun Baru
-                </a>
+                Akun pengelola hanya dapat dibuat oleh pemilik
+                ({{ 'php artisan user:create' }}).
             </p>
             <p>
                 Pelanggan kedai ingin klaim poin?
