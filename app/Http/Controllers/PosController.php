@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CashFlow;
+use App\Models\CashShift;
 use App\Models\Customer;
 use App\Models\Material;
 use App\Models\Product;
@@ -38,7 +39,10 @@ class PosController extends Controller
             ->whereRaw('stock <= min_stock')
             ->get();
 
-        return view('seller.pos', compact('products', 'categories', 'variants', 'store', 'selectedCategory', 'lowStockMaterials'));
+        // Shift kas aktif milik kasir yang sedang login.
+        $activeShift = CashShift::openFor($request->user());
+
+        return view('seller.pos', compact('products', 'categories', 'variants', 'store', 'selectedCategory', 'lowStockMaterials', 'activeShift'));
     }
 
     /**
@@ -60,11 +64,20 @@ class PosController extends Controller
             'items.*.topping' => 'nullable|string',
             'items.*.notes' => 'nullable|string',
             'payment_method' => 'required|in:cash,qris,transfer',
-            'cashier_name' => 'nullable|string',
             'customer_phone' => 'nullable|string',
         ]);
 
-        return DB::transaction(function () use ($request) {
+        // Transaksi wajib berada dalam sesi kas yang terbuka. Ini mencegah
+        // penjualan "liar" yang tidak pernah masuk rekap tutup kas.
+        $activeShift = CashShift::openFor($request->user());
+
+        if (! $activeShift) {
+            return back()
+                ->with('error', 'Kas belum dibuka. Buka kas terlebih dahulu sebelum memproses transaksi.')
+                ->withInput();
+        }
+
+        return DB::transaction(function () use ($request, $activeShift) {
             $totalAmount = 0;
             $totalCost = 0;
             $itemsData = [];
@@ -165,7 +178,9 @@ class PosController extends Controller
                 'claim_status'  => $customerId ? 'claimed' : 'unclaimed',
                 'claimed_at'    => $customerId ? now() : null,
                 'potential_points' => $potentialPoints,
-                'cashier_name'  => $request->cashier_name ?: 'Kasir Toko',
+                'cashier_name'  => $request->user()->name,
+                'cash_shift_id' => $activeShift->id,
+                'user_id'       => $request->user()->id,
             ]);
 
             // 4. Simpan Detail Item Transaksi
@@ -194,6 +209,7 @@ class PosController extends Controller
                     'amount'           => $totalAmount,
                     'description'      => "Penjualan POS Minuman ({$invoiceCode})",
                     'transaction_id'   => $transaction->id,
+                    'cash_shift_id'    => $activeShift->id,
                     'transaction_date' => now()->toDateString(),
                 ]);
             }
@@ -296,6 +312,7 @@ class PosController extends Controller
                             'amount'           => $transaction->total_amount,
                             'description'      => "Pembayaran QRIS/Transfer (Sumopod) - {$transaction->invoice_code}",
                             'transaction_id'   => $transaction->id,
+                            'cash_shift_id'    => $transaction->cash_shift_id,
                             'transaction_date' => now()->toDateString(),
                         ]);
                     }

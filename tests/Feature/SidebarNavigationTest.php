@@ -19,13 +19,14 @@ class SidebarNavigationTest extends TestCase
 
         $response->assertOk();
         $response->assertSee(route('seller.pos'));
+        $response->assertSee(route('seller.shift'));
         $response->assertSee(route('seller.scm'));
         $response->assertSee(route('seller.erp'));
         $response->assertSee(route('seller.crm'));
         $response->assertSee(route('seller.analytics'));
     }
 
-    public function test_cashier_only_sees_pos_menu(): void
+    public function test_cashier_only_sees_pos_and_cash_shift_menus(): void
     {
         $cashier = User::factory()->create(['role' => 'cashier']);
 
@@ -33,6 +34,7 @@ class SidebarNavigationTest extends TestCase
 
         $response->assertOk();
         $response->assertSee(route('seller.pos'));
+        $response->assertSee(route('seller.shift'));
         $response->assertDontSee(route('seller.scm'));
         $response->assertDontSee(route('seller.erp'));
         $response->assertDontSee(route('seller.crm'));
