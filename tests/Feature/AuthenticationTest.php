@@ -94,27 +94,79 @@ class AuthenticationTest extends TestCase
     }
 
     /**
-     * Uji Tampilan Halaman Pendaftaran & Registrasi Pengguna Baru
+     * Uji Pendaftaran Publik Sudah Ditutup
+     * (akun pengelola hanya dibuat lewat `php artisan user:create`)
      */
-    public function test_users_can_register(): void
+    public function test_public_registration_is_disabled(): void
     {
-        $responseScreen = $this->get(route('register'));
-        $responseScreen->assertStatus(200);
+        $this->get('/register')->assertNotFound();
 
-        $responseRegister = $this->post(route('register'), [
-            'name' => 'Pemilik Baru',
-            'email' => 'pemilik.baru@umkm.com',
+        $response = $this->post('/register', [
+            'name' => 'Penyusup',
+            'email' => 'penyusup@umkm.com',
             'password' => 'secret123',
             'password_confirmation' => 'secret123',
             'role' => 'owner',
         ]);
 
-        $this->assertAuthenticated();
-        $responseRegister->assertRedirect(route('seller.pos'));
+        $response->assertNotFound();
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['email' => 'penyusup@umkm.com']);
+    }
 
-        $user = User::where('email', 'pemilik.baru@umkm.com')->first();
-        $this->assertNotNull($user);
-        $this->assertEquals('Pemilik Baru', $user->name);
-        $this->assertEquals('owner', $user->role);
+    /**
+     * Uji Login Dibatasi Setelah Terlalu Banyak Percobaan Gagal
+     */
+    public function test_login_is_rate_limited_after_too_many_attempts(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'admin@umkm.com',
+            'password' => Hash::make('password123'),
+        ]);
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->post(route('login'), [
+                'email' => 'admin@umkm.com',
+                'password' => 'kata-sandi-salah',
+            ])->assertSessionHasErrors('email');
+        }
+
+        // Percobaan ke-6, walau kata sandinya benar, harus diblokir.
+        $response = $this->post(route('login'), [
+            'email' => 'admin@umkm.com',
+            'password' => 'password123',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $this->assertStringContainsString('Terlalu banyak percobaan', session('errors')->first('email'));
+        $this->assertGuest();
+    }
+
+    /**
+     * Uji Kasir Tidak Boleh Membuka Halaman Manajemen (ERP/SCM/CRM/Analisis)
+     */
+    public function test_cashier_cannot_access_owner_only_pages(): void
+    {
+        $cashier = User::factory()->create(['role' => 'cashier']);
+
+        $this->actingAs($cashier)->get(route('seller.pos'))->assertOk();
+        $this->actingAs($cashier)->get(route('seller.erp'))->assertForbidden();
+        $this->actingAs($cashier)->get(route('seller.scm'))->assertForbidden();
+        $this->actingAs($cashier)->get(route('seller.crm'))->assertForbidden();
+        $this->actingAs($cashier)->get(route('seller.analytics'))->assertForbidden();
+    }
+
+    /**
+     * Uji Owner Dapat Membuka Semua Halaman Manajemen
+     */
+    public function test_owner_can_access_management_pages(): void
+    {
+        $owner = User::factory()->create(['role' => 'owner']);
+
+        $this->actingAs($owner)->get(route('seller.pos'))->assertOk();
+        $this->actingAs($owner)->get(route('seller.erp'))->assertOk();
+        $this->actingAs($owner)->get(route('seller.scm'))->assertOk();
+        $this->actingAs($owner)->get(route('seller.crm'))->assertOk();
+        $this->actingAs($owner)->get(route('seller.analytics'))->assertOk();
     }
 }
