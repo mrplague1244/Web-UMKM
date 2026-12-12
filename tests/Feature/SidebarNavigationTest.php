@@ -39,7 +39,7 @@ class SidebarNavigationTest extends TestCase
         $response->assertDontSee(route('seller.analytics'));
     }
 
-    public function test_low_stock_banner_is_only_shown_to_owner(): void
+    public function test_low_stock_banner_is_visible_to_all_but_restock_link_is_owner_only(): void
     {
         Material::create([
             'name' => 'Susu UHT Full Cream',
@@ -57,11 +57,15 @@ class SidebarNavigationTest extends TestCase
         $this->actingAs($owner)
             ->get(route('seller.pos'))
             ->assertOk()
-            ->assertSee('Stok menipis');
+            ->assertSee('Stok menipis')
+            ->assertSee('Restock')
+            ->assertSee(route('seller.scm'));
 
         $this->actingAs($cashier->fresh())
             ->get(route('seller.pos'))
             ->assertOk()
-            ->assertDontSee('Stok menipis');
+            ->assertSee('Stok menipis')
+            ->assertSee('Laporkan ke owner')
+            ->assertDontSee(route('seller.scm'));
     }
 }
