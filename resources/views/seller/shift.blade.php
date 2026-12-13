@@ -201,8 +201,8 @@
                     <tbody class="divide-y divide-stone-100">
                         @forelse($shiftTransactions as $transaction)
                             <tr>
-                                <td class="py-2.5 px-4 text-stone-500 tabular-nums">{{ $transaction->created_at->format('H:i') }}</td>
-                                <td class="py-2.5 px-4 font-semibold text-stone-800">{{ $transaction->invoice_code }}</td>
+                                <td class="py-2.5 px-4 text-stone-500 tabular-nums whitespace-nowrap">{{ $transaction->created_at->format('H:i') }}</td>
+                                <td class="py-2.5 px-4 font-semibold text-stone-800 whitespace-nowrap">{{ $transaction->invoice_code }}</td>
                                 <td class="py-2.5 px-4 uppercase text-stone-600">{{ $transaction->payment_method }}</td>
                                 <td class="py-2.5 px-4">
                                     @if($transaction->payment_status === 'paid')
@@ -211,7 +211,7 @@
                                         <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Pending</span>
                                     @endif
                                 </td>
-                                <td class="py-2.5 px-4 text-right font-semibold text-stone-900 tabular-nums">{{ $rp($transaction->total_amount) }}</td>
+                                <td class="py-2.5 px-4 text-right font-semibold text-stone-900 tabular-nums whitespace-nowrap">{{ $rp($transaction->total_amount) }}</td>
                             </tr>
                         @empty
                             <tr>
@@ -319,11 +319,11 @@
                             @forelse($openShifts as $openShift)
                                 @php $openSummary = $openShift->liveSummary(); @endphp
                                 <tr>
-                                    <td class="py-2.5 px-4 font-semibold text-stone-800">{{ $openShift->cashier_name }}</td>
-                                    <td class="py-2.5 px-4 text-stone-500 tabular-nums">{{ $openShift->opened_at->format('d/m H:i') }}</td>
-                                    <td class="py-2.5 px-4 text-right text-stone-700 tabular-nums">{{ $rp($openShift->opening_cash) }}</td>
-                                    <td class="py-2.5 px-4 text-right font-semibold text-stone-900 tabular-nums">{{ $rp($openSummary['expected_cash']) }}</td>
-                                    <td class="py-2.5 px-4 text-right">
+                                    <td class="py-2.5 px-4 font-semibold text-stone-800 whitespace-nowrap">{{ $openShift->cashier_name }}</td>
+                                    <td class="py-2.5 px-4 text-stone-500 tabular-nums whitespace-nowrap">{{ $openShift->opened_at->format('d/m H:i') }}</td>
+                                    <td class="py-2.5 px-4 text-right text-stone-700 tabular-nums whitespace-nowrap">{{ $rp($openShift->opening_cash) }}</td>
+                                    <td class="py-2.5 px-4 text-right font-semibold text-stone-900 tabular-nums whitespace-nowrap">{{ $rp($openSummary['expected_cash']) }}</td>
+                                    <td class="py-2.5 px-4 text-right whitespace-nowrap">
                                         <a href="{{ route('seller.shift.print', $openShift) }}" target="_blank"
                                            class="font-semibold text-amber-800 hover:underline">Lihat</a>
                                     </td>
@@ -396,18 +396,18 @@
                 <tbody class="divide-y divide-stone-100">
                     @forelse($shifts as $shift)
                         <tr class="hover:bg-stone-50/60">
-                            <td class="py-2.5 px-4 text-stone-500 tabular-nums">
+                            <td class="py-2.5 px-4 text-stone-500 tabular-nums whitespace-nowrap">
                                 {{ $shift->closed_at?->format('d/m/Y H:i') ?? '-' }}
                             </td>
-                            <td class="py-2.5 px-4 font-semibold text-stone-800">{{ $shift->cashier_name }}</td>
-                            <td class="py-2.5 px-4 text-right text-stone-700 tabular-nums">{{ $rp($shift->opening_cash) }}</td>
-                            <td class="py-2.5 px-4 text-right text-stone-700 tabular-nums">{{ $rp($shift->total_cash_sales) }}</td>
-                            <td class="py-2.5 px-4 text-right text-stone-700 tabular-nums">{{ $rp($shift->expected_cash) }}</td>
-                            <td class="py-2.5 px-4 text-right text-stone-700 tabular-nums">{{ $rp($shift->counted_cash) }}</td>
-                            <td class="py-2.5 px-4 text-right font-bold tabular-nums {{ $differenceTextClass($shift->difference) }}">
+                            <td class="py-2.5 px-4 font-semibold text-stone-800 whitespace-nowrap">{{ $shift->cashier_name }}</td>
+                            <td class="py-2.5 px-4 text-right text-stone-700 tabular-nums whitespace-nowrap">{{ $rp($shift->opening_cash) }}</td>
+                            <td class="py-2.5 px-4 text-right text-stone-700 tabular-nums whitespace-nowrap">{{ $rp($shift->total_cash_sales) }}</td>
+                            <td class="py-2.5 px-4 text-right text-stone-700 tabular-nums whitespace-nowrap">{{ $rp($shift->expected_cash) }}</td>
+                            <td class="py-2.5 px-4 text-right text-stone-700 tabular-nums whitespace-nowrap">{{ $rp($shift->counted_cash) }}</td>
+                            <td class="py-2.5 px-4 text-right font-bold tabular-nums whitespace-nowrap {{ $differenceTextClass($shift->difference) }}">
                                 {{ $shift->differenceLabel() }}
                             </td>
-                            <td class="py-2.5 px-4 text-right">
+                            <td class="py-2.5 px-4 text-right whitespace-nowrap">
                                 <a href="{{ route('seller.shift.print', $shift) }}" target="_blank"
                                    class="font-semibold text-amber-800 hover:underline">Cetak</a>
                             </td>
