@@ -8,7 +8,7 @@
 * **Repositori GitHub**: [mrplague1244/Web-UMKM](https://github.com/mrplague1244/Web-UMKM)
 * **Teknologi Utama**: Laravel 13, SQLite, Tailwind CSS, Blade Templates
 * **Target Pengguna**: UMKM Penjual Minuman (Kedai Kopi, Teh, Boba, Jus)
-* **Status**: Tahap Produksi / Preview Live (Railway.app)
+* **Status**: Pengembangan Aktif
 
 ---
 
@@ -131,36 +131,6 @@
   - Hasil: **6 tests passed (31 assertions)** tanpa regresi logika.
 * **Manual Verification**:
   - Pengujian responsivitas pada resolusi viewport 375px (iPhone SE) dan 390px (iPhone 12/14) berjalan lancar.
-
----
-
-### 🏷️ LOG #03: DEPLOYMENT CLOUD & ONLINE PREVIEW (RAILWAY.APP)
-* **Tanggal & Waktu**: Jumat, 20 November 2026 - 17:30 WIB
-* **Tipe Perubahan**: `Deployment` & `DevOps`
-* **Platform**: Railway.app
-* **Status**: Deployed & Online
-
-#### 1. Latar Belakang & Tujuan
-* Menyediakan tautan publik HTTPS yang aktif 24/7 agar aplikasi web dapat diakses secara langsung (*live*) oleh tim pengembang, klien, maupun penguji (*reviewers*).
-
-#### 2. Rincian Konfigurasi Teknis
-
-- **Environment Variables (Railway Variables)**:
-  - `APP_NAME="Kedai Kopi & Teh Nusantara"`
-  - `APP_ENV=production`
-  - `APP_KEY=[REDACTED]`
-  - `APP_DEBUG=true`
-  - `DB_CONNECTION=sqlite`
-  - `SESSION_DRIVER=file`
-  - `CACHE_STORE=file`
-- **Inisialisasi Database SQLite di Container**:
-  - Perintah: `touch database/database.sqlite && php artisan migrate --force --seed`
-- **Networking**:
-  - Mengaktifkan *Public Networking* melalui fitur *Generate Domain* Railway (`.up.railway.app`).
-
-#### 3. Hasil Pengujian & Verifikasi
-* Web app berhasil diakses secara daring dengan respons cepat.
-* Fitur kasir POS, mutasi bahan SCM, buku kas ERP, dan portal klaim pelanggan berjalan normal di lingkungan *cloud container*.
 
 ---
 
