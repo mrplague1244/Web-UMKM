@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -30,6 +31,10 @@ class AuthController extends Controller
             'email' => 'required|email',
             'password' => 'required|string',
         ]);
+
+        // Email tidak membedakan huruf besar/kecil; normalisasi agar input dari
+        // perangkat mobile yang otomatis mengkapitalisasi huruf pertama tetap cocok.
+        $credentials['email'] = Str::lower(trim($credentials['email']));
 
         $remember = $request->boolean('remember');
 
