@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\CashShift;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\Transaction;
@@ -189,7 +190,17 @@ class PhoneNormalizationTest extends TestCase
 
     public function test_pos_checkout_normalizes_customer_phone(): void
     {
-        $this->actingAs($this->owner());
+        $owner = $this->owner();
+        $this->actingAs($owner);
+
+        // Checkout POS mensyaratkan kas sudah dibuka pada shift aktif.
+        CashShift::create([
+            'user_id' => $owner->id,
+            'cashier_name' => $owner->name,
+            'status' => CashShift::STATUS_OPEN,
+            'opening_cash' => 0,
+            'opened_at' => now(),
+        ]);
 
         $product = Product::create([
             'name' => 'Es Kopi Susu',
