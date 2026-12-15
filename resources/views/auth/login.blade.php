@@ -103,10 +103,10 @@
                             <span class="font-semibold text-[11px] text-stone-900 block">Owner / Pemilik</span>
                             <span class="text-[10px] text-stone-500 block">owner@umkm.com</span>
                         </button>
-                        <button type="button" onclick="fillDemo('kasir@umkm.com', 'password')"
+                        <button type="button" onclick="fillDemo('cashier@umkm.com', 'password')"
                                 class="p-2.5 bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-lg text-left transition-colors">
                             <span class="font-semibold text-[11px] text-stone-900 block">Kasir Toko</span>
-                            <span class="text-[10px] text-stone-500 block">kasir@umkm.com</span>
+                            <span class="text-[10px] text-stone-500 block">cashier@umkm.com</span>
                         </button>
                     </div>
                 </div>
