@@ -24,16 +24,16 @@ class MinumanUmkmSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'owner@umkm.com'],
             [
-                'name' => 'Owner Kedai Nusantara',
+                'name' => 'Owner',
                 'password' => Hash::make('password'),
                 'role' => 'owner',
             ]
         );
 
         User::updateOrCreate(
-            ['email' => 'kasir@umkm.com'],
+            ['email' => 'cashier@umkm.com'],
             [
-                'name' => 'Kasir Toko',
+                'name' => 'Cahier',
                 'password' => Hash::make('password'),
                 'role' => 'cashier',
             ]
