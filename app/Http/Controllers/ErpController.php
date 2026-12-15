@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\LoyaltyLog;
 use App\Models\Product;
 use App\Models\Transaction;
+use App\Support\PhoneNumber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -88,11 +89,64 @@ class ErpController extends Controller
             $cashFlows = $query->latest('transaction_date')->latest('id')->take(50)->get();
         }
 
-        // 6. Transaksi Penjualan Terakhir
+        // 6. Transaksi Penjualan Terakhir (ringkasan tab default)
         $recentTransactions = Transaction::with(['items', 'customer'])
             ->latest()
             ->take(10)
             ->get();
+
+        // 7. Riwayat Transaksi Lengkap (tab "transaksi" di halaman ERP)
+        $tab = $request->query('tab') === 'transaksi' ? 'transaksi' : 'ringkasan';
+        $trxFilters = $this->transactionHistoryFilters($request);
+        $hasTransactionFilter = $trxFilters['keyword'] !== ''
+            || $trxFilters['start'] !== null
+            || $trxFilters['end'] !== null
+            || $trxFilters['method'] !== null
+            || $trxFilters['status'] !== null;
+
+        $transactions = null;
+        $transactionSummary = [
+            'count' => 0,
+            'revenue' => 0.0,
+            'profit' => 0.0,
+        ];
+
+        if ($tab === 'transaksi') {
+            $query = Transaction::query()
+                ->with(['items', 'customer', 'cashShift'])
+                ->when($trxFilters['keyword'] !== '', function ($q) use ($trxFilters) {
+                    $keyword = $trxFilters['keyword'];
+                    $like = '%'.$keyword.'%';
+                    $normalizedPhone = PhoneNumber::normalize($keyword);
+                    $phoneLike = $normalizedPhone !== null ? '%'.$normalizedPhone.'%' : null;
+
+                    $q->where(function ($sub) use ($like, $phoneLike) {
+                        $sub->where('invoice_code', 'like', $like)
+                            ->orWhere('cashier_name', 'like', $like)
+                            ->orWhereHas('items', fn ($itemQuery) => $itemQuery->where('product_name', 'like', $like))
+                            ->orWhereHas('customer', function ($customerQuery) use ($like, $phoneLike) {
+                                $customerQuery->where('name', 'like', $like);
+                                if ($phoneLike !== null) {
+                                    $customerQuery->orWhere('phone', 'like', $phoneLike);
+                                }
+                            });
+                    });
+                })
+                ->when($trxFilters['start'], fn ($q, $date) => $q->where('created_at', '>=', $date.' 00:00:00'))
+                ->when($trxFilters['end'], fn ($q, $date) => $q->where('created_at', '<=', $date.' 23:59:59'))
+                ->when($trxFilters['method'], fn ($q, $method) => $q->where('payment_method', $method))
+                ->when($trxFilters['status'], fn ($q, $status) => $q->where('payment_status', $status))
+                ->orderByDesc('created_at')
+                ->orderByDesc('id');
+
+            $transactionSummary = [
+                'count' => (clone $query)->count(),
+                'revenue' => (float) (clone $query)->sum('total_amount'),
+                'profit' => (float) (clone $query)->sum('gross_profit'),
+            ];
+
+            $transactions = $query->paginate(20)->withQueryString();
+        }
 
         $store = config('beverage.store', []);
 
@@ -117,8 +171,48 @@ class ErpController extends Controller
             'periodSales',
             'periodRestock',
             'periodOperational',
-            'periodNetProfit'
+            'periodNetProfit',
+            'tab',
+            'trxFilters',
+            'hasTransactionFilter',
+            'transactionSummary',
+            'transactions'
         ));
+    }
+
+    /**
+     * Ambil filter riwayat transaksi dari query string dengan aman.
+     *
+     * @return array{keyword: string, start: ?string, end: ?string, method: ?string, status: ?string}
+     */
+    private function transactionHistoryFilters(Request $request): array
+    {
+        $keyword = trim(str_replace(['%', '_', '\\'], '', (string) $request->query('trx_q', '')));
+        $keyword = mb_substr($keyword, 0, 100);
+        $method = $request->query('trx_method');
+        $status = $request->query('trx_status');
+
+        return [
+            'keyword' => $keyword,
+            'start' => $this->validDateFilter($request->query('trx_start')),
+            'end' => $this->validDateFilter($request->query('trx_end')),
+            'method' => in_array($method, ['cash', 'qris', 'transfer'], true) ? $method : null,
+            'status' => in_array($status, ['paid', 'pending'], true) ? $status : null,
+        ];
+    }
+
+    /**
+     * Pastikan tanggal filter berformat Y-m-d dan benar-benar ada di kalender.
+     */
+    private function validDateFilter($value): ?string
+    {
+        if (! is_string($value) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            return null;
+        }
+
+        $date = \DateTimeImmutable::createFromFormat('Y-m-d', $value);
+
+        return $date && $date->format('Y-m-d') === $value ? $value : null;
     }
 
     /**
