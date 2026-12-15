@@ -102,6 +102,15 @@
             'badge' => 0,
         ],
         [
+            'route' => 'seller.shift',
+            'match' => 'seller.shift*',
+            'label' => 'Kas & Shift',
+            'mobileLabel' => 'Kas',
+            'icon' => 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z',
+            'roles' => ['owner', 'cashier'],
+            'badge' => 0,
+        ],
+        [
             'route' => 'seller.scm',
             'match' => 'seller.scm*',
             'label' => 'SCM & Bahan',
@@ -144,6 +153,10 @@
         $navItems,
         fn (array $item) => in_array($userRole, $item['roles'], true)
     ));
+
+    // Di header tablet, hanya ikon yang ditampilkan bila menu cukup banyak
+    // agar label tidak terlipat menjadi dua baris.
+    $compactNav = count($navItems) > 3;
 @endphp
 <body class="min-h-full flex flex-col lg:flex-row font-sans text-stone-800 antialiased selection:bg-amber-200/70">
     <!-- Desktop Side Menu Bar (lg and above) -->
@@ -289,33 +302,37 @@
                 </a>
 
                 <!-- Tablet Navigation Links (sm to md) -->
-                <nav class="hidden sm:flex items-center space-x-1">
+                <nav class="hidden sm:flex items-center space-x-1 min-w-0">
                     @foreach($navItems as $item)
                         @php $isActive = request()->routeIs($item['match']); @endphp
                         <a href="{{ route($item['route']) }}"
-                           class="px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-colors flex items-center space-x-1.5 {{ $isActive ? 'bg-stone-900 text-white' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900' }}">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                           title="{{ $item['label'] }}"
+                           aria-label="{{ $item['label'] }}"
+                           class="px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-colors flex items-center space-x-1.5 flex-shrink-0 {{ $isActive ? 'bg-stone-900 text-white' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900' }}">
+                            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
                             </svg>
-                            <span>{{ $item['label'] }}</span>
+                            @unless($compactNav)
+                                <span class="whitespace-nowrap">{{ $item['label'] }}</span>
+                            @endunless
                         </a>
                     @endforeach
 
-                    <div class="h-5 w-px bg-stone-200 mx-1"></div>
+                    <div class="h-5 w-px bg-stone-200 mx-1 flex-shrink-0"></div>
 
                     <a href="{{ route('customer.claim') }}" target="_blank"
-                       class="inline-flex px-2.5 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:text-stone-900 hover:bg-stone-100 items-center space-x-1 transition-colors border border-stone-200">
-                        <span>Portal Pelanggan</span>
-                        <svg class="w-3.5 h-3.5 text-stone-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                       class="inline-flex px-2.5 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:text-stone-900 hover:bg-stone-100 items-center space-x-1 transition-colors border border-stone-200 flex-shrink-0 whitespace-nowrap">
+                        <span class="hidden md:inline">Portal Pelanggan</span>
+                        <svg class="w-3.5 h-3.5 text-stone-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                         </svg>
                     </a>
 
                     @auth
                         <div class="flex items-center space-x-2.5 pl-2 ml-1 border-l border-stone-200">
-                            <div class="text-right hidden md:block">
-                                <span class="block text-xs font-semibold text-stone-800 leading-tight">{{ auth()->user()->name }}</span>
-                                <span class="block text-[10px] text-stone-500 font-medium uppercase tracking-wider">{{ auth()->user()->role ?? 'Staff' }}</span>
+                            <div class="text-right hidden md:block max-w-[150px]">
+                                <span class="block text-xs font-semibold text-stone-800 leading-tight truncate">{{ auth()->user()->name }}</span>
+                                <span class="block text-[10px] text-stone-500 font-medium uppercase tracking-wider truncate">{{ auth()->user()->role ?? 'Staff' }}</span>
                             </div>
                             <form action="{{ route('logout') }}" method="POST" class="inline">
                                 @csrf

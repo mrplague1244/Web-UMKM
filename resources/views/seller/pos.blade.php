@@ -3,6 +3,35 @@
 @section('title', 'Kasir POS Minuman')
 
 @section('content')
+@if($activeShift)
+    <div class="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl px-4 py-2.5 text-xs">
+        <div class="flex items-center space-x-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0"></span>
+            <span class="font-semibold flex-shrink-0">Kas terbuka</span>
+            <span class="text-emerald-700 truncate">
+                sejak {{ $activeShift->opened_at->format('H:i') }} · kas awal
+                Rp {{ number_format($activeShift->opening_cash, 0, ',', '.') }}
+            </span>
+        </div>
+        <a href="{{ route('seller.shift') }}" class="font-semibold text-emerald-900 hover:underline flex-shrink-0">
+            Tutup Kas &rarr;
+        </a>
+    </div>
+@else
+    <div class="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-4 py-2.5 text-xs">
+        <div class="flex items-center space-x-2 min-w-0">
+            <svg class="w-4 h-4 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+            <span class="font-semibold">Kas belum dibuka.</span>
+            <span class="text-amber-800">Buka kas dulu sebelum memproses transaksi.</span>
+        </div>
+        <a href="{{ route('seller.shift') }}" class="font-semibold text-amber-900 hover:underline flex-shrink-0">
+            Buka Kas &rarr;
+        </a>
+    </div>
+@endif
+
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
     <!-- Kolom Kiri: Katalog Menu Minuman -->
     <div class="lg:col-span-7 xl:col-span-8 space-y-4">
@@ -646,6 +675,10 @@
     }
 
     function validateCheckout(target) {
+        if (!{{ $activeShift ? 'true' : 'false' }}) {
+            alert('Kas belum dibuka. Buka kas terlebih dahulu sebelum memproses transaksi.');
+            return false;
+        }
         if (cart.length === 0) {
             alert('Silakan pilih minimal 1 menu minuman terlebih dahulu!');
             return false;
