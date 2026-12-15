@@ -460,15 +460,15 @@
             <table class="w-full text-left text-xs text-stone-600 whitespace-nowrap">
                 <thead class="bg-stone-50 text-stone-500 font-semibold uppercase text-[10px] tracking-wider border-b border-stone-200">
                     <tr>
-                        <th class="py-2.5 px-4">Waktu (WIB)</th>
-                        <th class="py-2.5 px-4">Invoice</th>
-                        <th class="py-2.5 px-4">Pelanggan</th>
-                        <th class="py-2.5 px-4">Kasir</th>
-                        <th class="py-2.5 px-4">Metode</th>
-                        <th class="py-2.5 px-4">Status</th>
-                        <th class="py-2.5 px-4 text-right">Total</th>
-                        <th class="py-2.5 px-4 text-right">Laba Kotor</th>
-                        <th class="py-2.5 px-4 text-center">Aksi</th>
+                        <th class="py-2.5 px-3">Waktu (WIB)</th>
+                        <th class="py-2.5 px-3">Invoice</th>
+                        <th class="py-2.5 px-3">Pelanggan</th>
+                        <th class="py-2.5 px-3 hidden lg:table-cell">Kasir</th>
+                        <th class="py-2.5 px-3">Metode</th>
+                        <th class="py-2.5 px-3">Status</th>
+                        <th class="py-2.5 px-3 text-right">Total</th>
+                        <th class="py-2.5 px-3 text-right hidden xl:table-cell">Laba Kotor</th>
+                        <th class="py-2.5 px-3 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100">
@@ -502,12 +502,12 @@
                             ];
                         @endphp
                         <tr class="hover:bg-stone-50/80 transition-colors">
-                            <td class="py-2.5 px-4 text-stone-500 tabular-nums">{{ $tx->created_at->format('d/m/Y H:i') }}</td>
-                            <td class="py-2.5 px-4">
+                            <td class="py-2.5 px-3 text-stone-500 tabular-nums">{{ $tx->created_at->format('d/m/Y H:i') }}</td>
+                            <td class="py-2.5 px-3">
                                 <span class="block font-mono font-semibold text-stone-800 text-[11px]">{{ $tx->invoice_code }}</span>
                                 <span class="block text-[10px] text-stone-400">{{ $tx->items->count() }} item</span>
                             </td>
-                            <td class="py-2.5 px-4">
+                            <td class="py-2.5 px-3">
                                 @if($tx->customer)
                                     <span class="block font-semibold text-stone-800">{{ $tx->customer->name }}</span>
                                     <span class="block text-[10px] text-stone-400 tabular-nums">{{ $tx->customer->phone_local }}</span>
@@ -515,20 +515,20 @@
                                     <span class="text-stone-400">Pelanggan Umum</span>
                                 @endif
                             </td>
-                            <td class="py-2.5 px-4 text-stone-700">{{ $tx->cashier_name ?: 'Toko' }}</td>
-                            <td class="py-2.5 px-4">
+                            <td class="py-2.5 px-3 text-stone-700 hidden lg:table-cell">{{ $tx->cashier_name ?: 'Toko' }}</td>
+                            <td class="py-2.5 px-3">
                                 <span class="px-2 py-0.5 rounded text-[10px] font-semibold border {{ $methodClass }}">{{ $methodLabel }}</span>
                             </td>
-                            <td class="py-2.5 px-4">
+                            <td class="py-2.5 px-3">
                                 @if($tx->payment_status === 'paid')
                                     <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Lunas</span>
                                 @else
                                     <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">{{ ucfirst($tx->payment_status) }}</span>
                                 @endif
                             </td>
-                            <td class="py-2.5 px-4 text-right font-bold text-stone-900 tabular-nums">Rp {{ number_format($tx->total_amount, 0, ',', '.') }}</td>
-                            <td class="py-2.5 px-4 text-right font-semibold text-emerald-700 tabular-nums">Rp {{ number_format($tx->gross_profit, 0, ',', '.') }}</td>
-                            <td class="py-2.5 px-4 text-center">
+                            <td class="py-2.5 px-3 text-right font-bold text-stone-900 tabular-nums">Rp {{ number_format($tx->total_amount, 0, ',', '.') }}</td>
+                            <td class="py-2.5 px-3 text-right font-semibold text-emerald-700 tabular-nums hidden xl:table-cell">Rp {{ number_format($tx->gross_profit, 0, ',', '.') }}</td>
+                            <td class="py-2.5 px-3 text-center">
                                 <div class="inline-flex items-center gap-1.5">
                                     <button type="button" data-transaction="{{ json_encode($detail) }}" onclick="openTransactionDetail(this)"
                                             class="px-2.5 py-1 text-[11px] font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 rounded-md transition-colors">
