@@ -75,7 +75,12 @@ php artisan key:generate
 ```bash
 php artisan migrate:fresh --seed
 ```
-*Seeder ini otomatis menyiapkan 15+ menu minuman populer, data bahan baku, pemasok, transaksi demo, dan pelanggan.*
+*Seeder ini otomatis menyiapkan 15+ menu minuman populer, data bahan baku, pemasok, transaksi demo, pelanggan, dan dua akun demo berikut:*
+
+| Peran | Nama | Email | Kata Sandi |
+|---|---|---|---|
+| Owner | Owner | `owner@umkm.com` | `password` |
+| Kasir | Cahier | `cashier@umkm.com` | `password` |
 
 ### 5. Jalankan Web Server
 ```bash
