@@ -22,6 +22,8 @@ class Transaction extends Model
         'claimed_at',
         'potential_points',
         'cashier_name',
+        'cash_shift_id',
+        'user_id',
         // Sumopod Payment Gateway
         'sumopod_payment_id',
         'sumopod_status',
@@ -52,5 +54,21 @@ class Transaction extends Model
     public function cashFlow()
     {
         return $this->hasOne(CashFlow::class);
+    }
+
+    /**
+     * Sesi kas (shift) saat transaksi dibuat.
+     */
+    public function cashShift()
+    {
+        return $this->belongsTo(CashShift::class);
+    }
+
+    /**
+     * Kasir yang memproses transaksi.
+     */
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 }

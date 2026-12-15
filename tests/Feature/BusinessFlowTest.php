@@ -3,12 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\CashFlow;
+use App\Models\CashShift;
 use App\Models\Customer;
 use App\Models\Material;
 use App\Models\Product;
 use App\Models\ProductRecipe;
 use App\Models\Supplier;
 use App\Models\Transaction;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -16,11 +18,22 @@ class BusinessFlowTest extends TestCase
 {
     use RefreshDatabase;
 
+    private User $user;
+
     protected function setUp(): void
     {
         parent::setUp();
-        $user = \App\Models\User::factory()->create();
-        $this->actingAs($user);
+        $this->user = User::factory()->create();
+        $this->actingAs($this->user);
+
+        // Setiap transaksi POS wajib berada dalam shift kas yang terbuka.
+        CashShift::create([
+            'user_id' => $this->user->id,
+            'cashier_name' => $this->user->name,
+            'status' => CashShift::STATUS_OPEN,
+            'opening_cash' => 0,
+            'opened_at' => now(),
+        ]);
     }
 
     /**
@@ -80,7 +93,7 @@ class BusinessFlowTest extends TestCase
                     'sugar_level' => 'Less Sugar (50%)',
                     'topping' => null,
                     'notes' => 'Gula sedikit',
-                ]
+                ],
             ],
             'payment_method' => 'cash',
             'cashier_name' => 'Kasir Uji',
