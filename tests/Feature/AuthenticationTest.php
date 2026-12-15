@@ -44,6 +44,25 @@ class AuthenticationTest extends TestCase
     }
 
     /**
+     * Email login tidak membedakan huruf besar/kecil (mis. hasil auto-capitalize perangkat mobile).
+     */
+    public function test_email_login_is_case_insensitive(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'owner@umkm.com',
+            'password' => Hash::make('password'),
+        ]);
+
+        $response = $this->post(route('login'), [
+            'email' => ' Owner@UMKM.com ',
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticatedAs($user);
+        $response->assertRedirect(route('seller.pos'));
+    }
+
+    /**
      * Uji Login Ditolak Jika Kata Sandi Salah
      */
     public function test_users_can_not_authenticate_with_invalid_password(): void

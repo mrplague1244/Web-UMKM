@@ -63,6 +63,7 @@
                     <input type="email" name="email" id="email" required autofocus
                            value="{{ old('email') }}"
                            placeholder="nama@umkm.com"
+                           autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email"
                            class="w-full px-3.5 py-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700 transition-colors text-xs font-medium">
                 </div>
 
@@ -71,6 +72,7 @@
                     <div class="relative">
                         <input type="password" name="password" id="password" required
                                placeholder="••••••••"
+                               autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false"
                                class="w-full px-3.5 py-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-amber-700 transition-colors text-xs font-medium pr-14">
                         <button type="button" onclick="togglePassword()" id="eyeBtn" class="absolute inset-y-0 right-0 px-3 flex items-center text-[11px] font-semibold text-stone-400 hover:text-stone-700">
                             Lihat
