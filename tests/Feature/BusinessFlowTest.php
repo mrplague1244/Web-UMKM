@@ -211,6 +211,50 @@ class BusinessFlowTest extends TestCase
     }
 
     /**
+     * Uji CRM Loyalitas: Transaksi yang belum lunas (pending) tidak boleh diklaim poinnya.
+     */
+    public function test_customer_cannot_claim_points_from_unpaid_transaction(): void
+    {
+        $trx = Transaction::create([
+            'invoice_code' => 'INV-TEST-PENDING',
+            'total_amount' => 50000,
+            'total_cost' => 20000,
+            'gross_profit' => 30000,
+            'payment_method' => 'qris',
+            'payment_status' => 'pending',
+            'claim_token' => 'PENDING1',
+            'claim_status' => 'unclaimed',
+            'potential_points' => 5,
+        ]);
+
+        $response = $this->post(route('customer.claim.process'), [
+            'claim_token' => 'PENDING1',
+            'phone' => '081277776666',
+            'name' => 'Pelanggan Belum Lunas',
+        ]);
+
+        $response->assertSessionHas('error');
+
+        // Pelanggan tidak dibuat, poin tidak diberikan, dan transaksi tetap bisa diklaim nanti.
+        $this->assertNull(Customer::where('phone', '6281277776666')->first());
+        $this->assertEquals('unclaimed', $trx->fresh()->claim_status);
+        $this->assertNull($trx->fresh()->claimed_at);
+
+        // Setelah pembayaran dikonfirmasi lunas, klaim berhasil.
+        $trx->update(['payment_status' => 'paid']);
+
+        $paidResponse = $this->post(route('customer.claim.process'), [
+            'claim_token' => 'PENDING1',
+            'phone' => '081277776666',
+            'name' => 'Pelanggan Belum Lunas',
+        ]);
+
+        $paidResponse->assertSessionHas('success');
+        $this->assertEquals(5, Customer::where('phone', '6281277776666')->first()->total_points);
+        $this->assertEquals('claimed', $trx->fresh()->claim_status);
+    }
+
+    /**
      * Uji ERP Pencatatan Pengeluaran Operasional Manual
      */
     public function test_erp_can_record_operational_expense(): void
