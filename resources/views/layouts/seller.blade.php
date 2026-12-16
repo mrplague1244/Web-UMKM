@@ -130,10 +130,7 @@
         <div class="sidebar-header relative z-10 h-16 px-5 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between gap-2 shrink-0">
             <a href="{{ route('seller.pos') }}" class="sidebar-brand-link flex items-center gap-3 min-w-0 group">
                 <div class="w-9 h-9 rounded-lg bg-brand-500 flex items-center justify-center text-white flex-shrink-0 group-hover:bg-brand-600 transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 8h1a4 4 0 110 8h-1M3 8h14v9a4 4 0 01-4 4H7a4 4 0 01-4-4V8z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 2v3M10 2v3M14 2v3"/>
-                    </svg>
+                    @include('partials.brand-logo-icon', ['class' => 'w-5 h-5'])
                 </div>
                 <div class="min-w-0">
                     <span class="block text-sm font-semibold text-gray-900 dark:text-white leading-tight truncate tracking-tight">
@@ -279,10 +276,7 @@
                 <!-- Brand & Store Name -->
                 <a href="{{ route('seller.pos') }}" class="flex items-center gap-2.5 group min-w-0">
                     <div class="w-9 h-9 rounded-lg bg-brand-500 flex items-center justify-center text-white flex-shrink-0 group-hover:bg-brand-600 transition-colors">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 8h1a4 4 0 110 8h-1M3 8h14v9a4 4 0 01-4 4H7a4 4 0 01-4-4V8z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 2v3M10 2v3M14 2v3"/>
-                        </svg>
+                        @include('partials.brand-logo-icon', ['class' => 'w-5 h-5'])
                     </div>
                     <div class="min-w-0">
                         <h1 class="text-sm font-semibold text-gray-900 dark:text-white leading-tight truncate max-w-[165px] sm:max-w-none tracking-tight">
