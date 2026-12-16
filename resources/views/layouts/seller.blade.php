@@ -116,7 +116,8 @@
     <!-- Desktop Side Menu Bar (lg and above) -->
     <aside id="desktopSidebar"
            data-collapsed="false"
-           class="hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:h-screen lg:shrink-0 w-[264px] bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 transition-all duration-200 z-30 no-print">
+           class="hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:h-screen lg:shrink-0 relative overflow-hidden w-[264px] bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 transition-all duration-200 z-30 no-print">
+        <div aria-hidden="true" class="milktime-swirl-sidebar pointer-events-none absolute inset-0 z-0 no-print"></div>
         <script>
             try {
                 if (localStorage.getItem('seller_sidebar_collapsed') === '1') {
@@ -126,7 +127,7 @@
         </script>
 
         <!-- Sidebar Brand & Toggle -->
-        <div class="sidebar-header h-16 px-5 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between gap-2 shrink-0">
+        <div class="sidebar-header relative z-10 h-16 px-5 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between gap-2 shrink-0">
             <a href="{{ route('seller.pos') }}" class="sidebar-brand-link flex items-center gap-3 min-w-0 group">
                 <div class="w-9 h-9 rounded-lg bg-brand-500 flex items-center justify-center text-white flex-shrink-0 group-hover:bg-brand-600 transition-colors">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
@@ -136,7 +137,7 @@
                 </div>
                 <div class="min-w-0">
                     <span class="block text-sm font-semibold text-gray-900 dark:text-white leading-tight truncate tracking-tight">
-                        {{ config('beverage.store.name', 'Kopi & Teh Nusantara') }}
+                        {{ config('beverage.store.name', 'MilkTime') }}
                     </span>
                     <span class="block text-[11px] text-gray-500 dark:text-gray-400 font-normal truncate">
                         {{ config('beverage.store.tagline', 'ERP · SCM · CRM Kedai Minuman') }}
@@ -157,7 +158,7 @@
         </div>
 
         <!-- Sidebar Navigation -->
-        <div class="flex-1 overflow-y-auto custom-scrollbar px-3.5 py-5 space-y-6">
+        <div class="relative z-10 flex-1 overflow-y-auto custom-scrollbar px-3.5 py-5 space-y-6">
             <div>
                 <p class="sidebar-section-title px-3 mb-2.5 text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
                     Menu Utama
@@ -207,7 +208,7 @@
 
         <!-- Sidebar User Profile & Logout -->
         @auth
-            <div class="p-3.5 border-t border-gray-200 dark:border-gray-800 bg-gray-50/60 dark:bg-gray-900 shrink-0">
+            <div class="relative z-10 p-3.5 border-t border-gray-200 dark:border-gray-800 bg-gray-50/60 dark:bg-gray-900/90 shrink-0">
                 <div class="sidebar-user-card flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg">
                     <div class="flex items-center gap-2.5 min-w-0" title="{{ auth()->user()->name }} ({{ auth()->user()->role ?? 'Staff' }})">
                         <div class="w-8 h-8 rounded-full bg-brand-50 text-brand-600 border border-brand-200 dark:bg-brand-500/15 dark:text-brand-400 dark:border-brand-500/30 flex items-center justify-center text-xs font-semibold flex-shrink-0 uppercase">
@@ -233,7 +234,8 @@
     </aside>
 
     <!-- Right Content Wrapper -->
-    <div class="flex-1 min-w-0 flex flex-col">
+    <div class="flex-1 min-w-0 flex flex-col relative">
+        <div aria-hidden="true" class="milktime-swirl-bg pointer-events-none fixed inset-0 z-0 no-print"></div>
         <!-- Desktop Top Utility Bar -->
         <header class="hidden lg:flex h-16 sticky top-0 z-20 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-6 items-center justify-between no-print">
             <div class="flex items-center gap-3 min-w-0">
@@ -242,7 +244,7 @@
                 </h1>
                 <span class="text-gray-300 dark:text-gray-700">/</span>
                 <span class="text-xs text-gray-500 dark:text-gray-400 truncate">
-                    {{ config('beverage.store.name', 'Kopi & Teh Nusantara') }}
+                    {{ config('beverage.store.name', 'MilkTime') }}
                 </span>
             </div>
 
@@ -284,7 +286,7 @@
                     </div>
                     <div class="min-w-0">
                         <h1 class="text-sm font-semibold text-gray-900 dark:text-white leading-tight truncate max-w-[165px] sm:max-w-none tracking-tight">
-                            {{ config('beverage.store.name', 'Kopi & Teh Nusantara') }}
+                            {{ config('beverage.store.name', 'MilkTime') }}
                         </h1>
                         <p class="text-[11px] text-gray-500 dark:text-gray-400 font-normal hidden sm:block">
                             {{ config('beverage.store.tagline', 'ERP · SCM · CRM Kedai Minuman') }}
@@ -365,7 +367,7 @@
 
         <!-- Low Stock Alert Banner -->
         @if($lowStockAlerts->isNotEmpty())
-            <div class="bg-warning-50 dark:bg-warning-500/10 border-b border-warning-200/80 dark:border-warning-500/20 px-4 py-2 sm:px-6 lg:px-8 no-print">
+            <div class="relative z-10 bg-warning-50 dark:bg-warning-500/10 border-b border-warning-200/80 dark:border-warning-500/20 px-4 py-2 sm:px-6 lg:px-8 no-print">
                 <div class="max-w-7xl mx-auto flex items-center justify-between text-xs text-warning-800 dark:text-warning-300">
                     <div class="flex items-center gap-2 truncate pr-2">
                         <svg class="w-4 h-4 text-warning-600 dark:text-warning-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -388,7 +390,7 @@
         @endif
 
         <!-- Flash Notifications -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-3 sm:mt-4 no-print">
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-3 sm:mt-4 no-print">
             @if(session('success'))
                 <div class="bg-success-50 dark:bg-success-500/10 border border-success-200 dark:border-success-500/30 text-success-800 dark:text-success-300 px-4 py-3 rounded-xl flex items-center justify-between text-xs sm:text-sm">
                     <div class="flex items-center gap-2.5">
@@ -426,12 +428,12 @@
         </div>
 
         <!-- Main Content Area -->
-        <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 pb-24 sm:pb-8">
+        <main class="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 pb-24 sm:pb-8">
             @yield('content')
         </main>
 
         <!-- Footer -->
-        <footer class="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 py-3.5 mt-auto no-print text-xs text-gray-500 dark:text-gray-400 hidden sm:block">
+        <footer class="relative z-10 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 py-3.5 mt-auto no-print text-xs text-gray-500 dark:text-gray-400 hidden sm:block">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
                 <p>&copy; {{ date('Y') }} {{ config('beverage.store.name') }}</p>
                 <p class="text-gray-400 dark:text-gray-500">POS · SCM · ERP · CRM</p>

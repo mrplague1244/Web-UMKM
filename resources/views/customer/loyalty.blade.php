@@ -6,12 +6,13 @@
     <title>Kartu Loyalitas — {{ $customer->name }}</title>
     @include('partials.tailadmin-head')
 </head>
-<body class="min-h-full flex flex-col justify-center items-center p-4 py-10 font-sans antialiased bg-gray-50 text-gray-800 dark:bg-gray-950 dark:text-gray-100 selection:bg-brand-500/20">
+<body class="relative min-h-full flex flex-col justify-center items-center p-4 py-10 font-sans antialiased bg-gray-50 text-gray-800 dark:bg-gray-950 dark:text-gray-100 selection:bg-brand-500/20">
+    <div aria-hidden="true" class="milktime-swirl-bg pointer-events-none fixed inset-0 z-0 no-print"></div>
     <div class="fixed top-4 right-4 z-20">
         @include('partials.theme-toggle')
     </div>
 
-    <div class="max-w-md w-full space-y-5">
+    <div class="relative z-10 max-w-md w-full space-y-5">
         <!-- Notifikasi Sukses Klaim -->
         @if(session('success'))
             <div class="bg-success-50 dark:bg-success-500/10 border border-success-200 dark:border-success-500/30 text-success-800 dark:text-success-300 px-4 py-3 rounded-xl text-xs font-medium text-center">
@@ -30,7 +31,7 @@
             <div class="flex justify-between items-start mb-6">
                 <div>
                     <span class="text-[11px] font-medium uppercase tracking-wider text-gray-400 block">
-                        {{ $store['name'] ?? 'Kopi & Teh Nusantara' }}
+                        {{ $store['name'] ?? 'MilkTime' }}
                     </span>
                     <h2 class="text-xl font-semibold text-white mt-0.5">{{ $customer->name }}</h2>
                     <p class="text-xs text-gray-400 font-mono tabular-nums mt-0.5">{{ $customer->phone_local }}</p>

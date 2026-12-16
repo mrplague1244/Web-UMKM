@@ -6,12 +6,13 @@
     <title>Klaim Poin Loyalitas — {{ $store['name'] ?? 'Kedai Minuman' }}</title>
     @include('partials.tailadmin-head')
 </head>
-<body class="min-h-full flex flex-col justify-center items-center p-4 font-sans antialiased bg-gray-50 text-gray-800 dark:bg-gray-950 dark:text-gray-100 selection:bg-brand-500/20">
+<body class="relative min-h-full flex flex-col justify-center items-center p-4 font-sans antialiased bg-gray-50 text-gray-800 dark:bg-gray-950 dark:text-gray-100 selection:bg-brand-500/20">
+    <div aria-hidden="true" class="milktime-swirl-bg pointer-events-none fixed inset-0 z-0 no-print"></div>
     <div class="fixed top-4 right-4 z-20">
         @include('partials.theme-toggle')
     </div>
 
-    <div class="max-w-md w-full space-y-6 my-8">
+    <div class="relative z-10 max-w-md w-full space-y-6 my-8">
         <!-- Header Kedai -->
         <div class="text-center space-y-2">
             <div class="w-12 h-12 rounded-xl bg-brand-500 mx-auto flex items-center justify-center text-white">
@@ -20,7 +21,7 @@
                 </svg>
             </div>
             <h1 class="text-xl font-semibold text-gray-900 dark:text-white tracking-tight">
-                {{ $store['name'] ?? 'Kopi & Teh Nusantara' }}
+                {{ $store['name'] ?? 'MilkTime' }}
             </h1>
             <p class="text-xs text-gray-500 dark:text-gray-400">
                 Portal Mandiri Klaim Stamp Loyalitas Pelanggan

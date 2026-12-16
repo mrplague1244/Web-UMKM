@@ -6,12 +6,13 @@
     <title>Masuk — {{ config('beverage.store.name', 'Sistem UMKM Minuman') }}</title>
     @include('partials.tailadmin-head')
 </head>
-<body class="min-h-full flex flex-col justify-center items-center p-4 font-sans bg-gray-50 text-gray-800 dark:bg-gray-950 dark:text-gray-100 antialiased selection:bg-brand-500/20">
+<body class="relative min-h-full flex flex-col justify-center items-center p-4 font-sans bg-gray-50 text-gray-800 dark:bg-gray-950 dark:text-gray-100 antialiased selection:bg-brand-500/20">
+    <div aria-hidden="true" class="milktime-swirl-bg pointer-events-none fixed inset-0 z-0 no-print"></div>
     <div class="fixed top-4 right-4 z-20">
         @include('partials.theme-toggle')
     </div>
 
-    <div class="max-w-md w-full space-y-6 my-8">
+    <div class="relative z-10 max-w-md w-full space-y-6 my-8">
         <!-- Logo & Header -->
         <div class="text-center space-y-2">
             <div class="w-12 h-12 mx-auto rounded-xl bg-brand-500 flex items-center justify-center text-white">
@@ -21,7 +22,7 @@
                 </svg>
             </div>
             <h1 class="text-xl font-semibold text-gray-900 dark:text-white tracking-tight">
-                {{ config('beverage.store.name', 'Kedai Kopi & Teh Nusantara') }}
+                {{ config('beverage.store.name', 'MilkTime') }}
             </h1>
             <p class="text-xs text-gray-500 dark:text-gray-400">
                 Masuk ke sistem operasional kasir POS, SCM bahan, dan keuangan kedai.

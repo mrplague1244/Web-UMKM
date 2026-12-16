@@ -125,6 +125,37 @@
     .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
     .custom-scrollbar::-webkit-scrollbar-thumb { background: #e4e7ec; border-radius: 9999px; }
     html.dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #344054; }
+
+    /* MilkTime subtle organic swirl background pattern */
+    .milktime-swirl-bg {
+        -webkit-mask-image: url("{{ asset('images/milktime-swirl.svg') }}");
+        mask-image: url("{{ asset('images/milktime-swirl.svg') }}");
+        -webkit-mask-size: cover;
+        mask-size: cover;
+        -webkit-mask-position: left center;
+        mask-position: left center;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        background: linear-gradient(135deg, rgba(70, 95, 255, 0.065) 0%, rgba(117, 146, 255, 0.035) 55%, rgba(54, 65, 245, 0.045) 100%);
+    }
+    html.dark .milktime-swirl-bg {
+        background: linear-gradient(135deg, rgba(117, 146, 255, 0.075) 0%, rgba(70, 95, 255, 0.045) 55%, rgba(156, 185, 255, 0.055) 100%);
+    }
+
+    .milktime-swirl-sidebar {
+        -webkit-mask-image: url("{{ asset('images/milktime-swirl.svg') }}");
+        mask-image: url("{{ asset('images/milktime-swirl.svg') }}");
+        -webkit-mask-size: cover;
+        mask-size: cover;
+        -webkit-mask-position: left center;
+        mask-position: left center;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        background: linear-gradient(180deg, rgba(70, 95, 255, 0.035) 0%, rgba(117, 146, 255, 0.055) 60%, rgba(70, 95, 255, 0.04) 100%);
+    }
+    html.dark .milktime-swirl-sidebar {
+        background: linear-gradient(180deg, rgba(117, 146, 255, 0.045) 0%, rgba(70, 95, 255, 0.065) 60%, rgba(156, 185, 255, 0.05) 100%);
+    }
 </style>
 
 <script>
