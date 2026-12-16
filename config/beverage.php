@@ -9,7 +9,7 @@ return [
     | seluruh aplikasi (Kasir, SCM, ERP, CRM, dan Struk Digital).
     */
     'store' => [
-        'name' => env('STORE_NAME', 'Kopi & Teh Nusantara'),
+        'name' => env('STORE_NAME', 'MilkTime'),
         'tagline' => env('STORE_TAGLINE', 'Racikan Autentik Minuman Kekinian UMKM'),
         'address' => env('STORE_ADDRESS', 'Jl. Pemuda No. 12, Semarang'),
         'phone' => env('STORE_PHONE', '081234567890'),
