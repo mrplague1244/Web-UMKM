@@ -1,88 +1,94 @@
 <!DOCTYPE html>
-<html lang="id" class="h-full bg-slate-900">
+<html lang="id" class="h-full bg-gray-50 dark:bg-gray-950">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kartu Loyalitas - {{ $customer->name }}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Kartu Loyalitas — {{ $customer->name }}</title>
+    @include('partials.tailadmin-head')
 </head>
-<body class="min-h-full flex flex-col justify-center items-center p-4 antialiased text-slate-800 bg-gradient-to-b from-slate-950 via-slate-900 to-amber-950 py-10">
-    <div class="max-w-md w-full space-y-6">
+<body class="min-h-full flex flex-col justify-center items-center p-4 py-10 font-sans antialiased bg-gray-50 text-gray-800 dark:bg-gray-950 dark:text-gray-100 selection:bg-brand-500/20">
+    <div class="fixed top-4 right-4 z-20">
+        @include('partials.theme-toggle')
+    </div>
+
+    <div class="max-w-md w-full space-y-5">
         <!-- Notifikasi Sukses Klaim -->
         @if(session('success'))
-            <div class="bg-emerald-500/20 border border-emerald-400 text-emerald-100 px-4 py-3 rounded-2xl text-xs font-semibold text-center backdrop-blur-md">
-                🎉 {{ session('success') }}
+            <div class="bg-success-50 dark:bg-success-500/10 border border-success-200 dark:border-success-500/30 text-success-800 dark:text-success-300 px-4 py-3 rounded-xl text-xs font-medium text-center">
+                {{ session('success') }}
             </div>
         @endif
 
         <!-- KARTU MEMBER DIGITAL VIRTUAL (STAMP CARD) -->
-        <div class="rounded-3xl p-6 text-white shadow-2xl relative overflow-hidden border border-white/10
-            @if($customer->tier === 'VIP') bg-gradient-to-tr from-purple-900 via-indigo-950 to-slate-900
-            @elseif($customer->tier === 'Gold') bg-gradient-to-tr from-amber-700 via-amber-900 to-yellow-950
-            @elseif($customer->tier === 'Silver') bg-gradient-to-tr from-slate-700 via-slate-800 to-slate-950
-            @else bg-gradient-to-tr from-amber-900 via-stone-900 to-slate-950
+        <div class="rounded-2xl p-6 text-white border relative overflow-hidden
+            @if($customer->tier === 'VIP') bg-gray-900 border-gray-800 dark:bg-gray-900
+            @elseif($customer->tier === 'Gold') bg-gray-900 border-warning-500/40
+            @elseif($customer->tier === 'Silver') bg-gray-800 border-gray-700
+            @else bg-gray-900 border-gray-800
             @endif">
-
-            <!-- Watermark / Pattern Hiasan -->
-            <div class="absolute -right-6 -bottom-6 text-8xl opacity-10 pointer-events-none">
-                🧋
-            </div>
 
             <div class="flex justify-between items-start mb-6">
                 <div>
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-amber-200/80 block">
+                    <span class="text-[11px] font-medium uppercase tracking-wider text-gray-400 block">
                         {{ $store['name'] ?? 'Kopi & Teh Nusantara' }}
                     </span>
-                    <h2 class="text-xl font-black mt-0.5">{{ $customer->name }}</h2>
-                    <p class="text-xs text-slate-300 font-mono">{{ $customer->phone_local }}</p>
+                    <h2 class="text-xl font-semibold text-white mt-0.5">{{ $customer->name }}</h2>
+                    <p class="text-xs text-gray-400 font-mono tabular-nums mt-0.5">{{ $customer->phone_local }}</p>
                 </div>
-                <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/20 backdrop-blur-md border border-white/20 text-white">
-                    ⭐ {{ $customer->tier }}
+                <span class="px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider
+                    @if($customer->tier === 'VIP') bg-brand-500/20 text-brand-300 border border-brand-500/40
+                    @elseif($customer->tier === 'Gold') bg-warning-500/20 text-warning-300 border border-warning-500/40
+                    @elseif($customer->tier === 'Silver') bg-gray-700 text-gray-200 border border-gray-600
+                    @else bg-white/10 text-gray-200 border border-white/15
+                    @endif">
+                    {{ $customer->tier }}
                 </span>
             </div>
 
             <!-- GRID 10 STAMP LOYALITAS MINUMAN -->
-            <div class="bg-black/30 backdrop-blur-md p-4 rounded-2xl border border-white/10 space-y-3">
+            <div class="bg-white/5 p-4 rounded-xl border border-white/10 space-y-3">
                 <div class="flex justify-between items-center text-xs">
-                    <span class="font-bold text-amber-300">🎯 Kartu Stamp Kedai</span>
-                    <span class="font-bold text-slate-300">{{ $currentStamps }}/{{ $stampTarget }} Stamp</span>
+                    <span class="font-medium text-gray-200">Kartu Stamp Kedai</span>
+                    <span class="font-semibold text-gray-300 tabular-nums">{{ $currentStamps }}/{{ $stampTarget }} Stamp</span>
                 </div>
 
                 <!-- 10 Lingkaran Stamp (2 baris x 5 kolom) -->
                 <div class="grid grid-cols-5 gap-2.5 py-1">
                     @for($i = 1; $i <= $stampTarget; $i++)
                         @php $isCollected = $i <= $currentStamps; @endphp
-                        <div class="aspect-square rounded-2xl flex items-center justify-center transition-all
+                        <div class="aspect-square rounded-xl flex items-center justify-center transition-colors
                             {{ $isCollected
-                                ? 'bg-gradient-to-tr from-amber-400 to-amber-300 text-amber-950 font-black shadow-md shadow-amber-400/20 scale-105'
-                                : 'bg-white/5 border border-dashed border-white/20 text-slate-500 font-bold text-xs' }}">
+                                ? 'bg-brand-500 text-white border border-brand-400'
+                                : 'bg-white/5 border border-dashed border-white/20 text-gray-500 font-medium text-xs' }}">
                             @if($isCollected)
-                                <span class="text-base">🧋</span>
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                </svg>
                             @else
-                                <span class="text-[11px]">{{ $i }}</span>
+                                <span class="text-[11px] tabular-nums">{{ $i }}</span>
                             @endif
                         </div>
                     @endfor
                 </div>
 
-                <p class="text-[11px] text-center text-amber-200/90 font-medium pt-1">
+                <p class="text-[11px] text-center text-gray-300 pt-1">
                     @if($currentStamps === 0 && $customer->total_points > 0)
-                        🎉 Target stamp tercapai! Tunjukkan ke kasir untuk menukar 1 minuman gratis.
+                        Target stamp tercapai. Tunjukkan ke kasir untuk menukar 1 minuman gratis.
                     @else
-                        Kumpulkan <strong>{{ $stampTarget - $currentStamps }} stamp lagi</strong> untuk 1 minuman gratis!
+                        Kumpulkan <strong class="text-white">{{ $stampTarget - $currentStamps }} stamp lagi</strong> untuk 1 minuman gratis.
                     @endif
                 </p>
             </div>
 
             <!-- Footer Kartu -->
-            <div class="mt-4 flex justify-between items-center text-xs text-slate-300 border-t border-white/10 pt-3">
+            <div class="mt-4 flex justify-between items-center text-xs text-gray-300 border-t border-white/10 pt-3">
                 <div>
-                    <span class="text-[10px] text-slate-400 block">Total Minuman Gratis Didapat:</span>
-                    <strong class="text-amber-300 text-sm">{{ $freeDrinksEarned }} Cup 🎁</strong>
+                    <span class="text-[11px] text-gray-400 block">Minuman Gratis Didapat</span>
+                    <strong class="text-white text-sm tabular-nums">{{ $freeDrinksEarned }} Cup</strong>
                 </div>
                 <div class="text-right">
-                    <span class="text-[10px] text-slate-400 block">Akumulasi Seluruh Poin:</span>
-                    <strong class="text-white text-sm">{{ $customer->total_points }} Poin</strong>
+                    <span class="text-[11px] text-gray-400 block">Akumulasi Seluruh Poin</span>
+                    <strong class="text-white text-sm tabular-nums">{{ $customer->total_points }} Poin</strong>
                 </div>
             </div>
         </div>
@@ -90,34 +96,34 @@
         <!-- Tombol Klaim Struk Lain & Riwayat Transaksi -->
         <div class="space-y-4">
             <a href="{{ route('customer.claim') }}"
-               class="block w-full py-3 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-2xl text-center text-xs font-bold transition-all">
+               class="block w-full py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-center text-xs font-semibold transition-colors shadow-theme-xs">
                 + Klaim Struk Lainnya
             </a>
 
             <!-- Riwayat Transaksi Member -->
-            <div class="bg-white rounded-3xl p-5 shadow-xl border border-slate-100 space-y-3">
-                <h3 class="font-bold text-slate-900 text-xs border-b border-slate-100 pb-2">
-                    Riwayat Kunjungan / Belanja
+            <div class="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-200 dark:border-gray-800 shadow-theme-xs space-y-3">
+                <h3 class="font-semibold text-gray-900 dark:text-white text-sm border-b border-gray-200 dark:border-gray-800 pb-2.5">
+                    Riwayat Kunjungan &amp; Belanja
                 </h3>
-                <div class="space-y-2 max-h-60 overflow-y-auto pr-1 text-xs">
+                <div class="space-y-2 max-h-60 overflow-y-auto custom-scrollbar pr-1 text-xs">
                     @forelse($customer->transactions as $trx)
-                        <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-                            <div class="flex justify-between font-bold">
-                                <span class="font-mono text-slate-800">{{ $trx->invoice_code }}</span>
-                                <span class="text-amber-700">Rp {{ number_format($trx->total_amount, 0, ',', '.') }}</span>
+                        <div class="p-3 bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 rounded-xl space-y-1">
+                            <div class="flex justify-between font-semibold">
+                                <span class="font-mono text-gray-900 dark:text-white">{{ $trx->invoice_code }}</span>
+                                <span class="text-brand-600 dark:text-brand-400 tabular-nums">Rp {{ number_format($trx->total_amount, 0, ',', '.') }}</span>
                             </div>
-                            <p class="text-[10px] text-slate-400">{{ $trx->created_at->format('d/m/Y H:i') }} • {{ strtoupper($trx->payment_method) }}</p>
+                            <p class="text-[11px] text-gray-500 dark:text-gray-400">{{ $trx->created_at->format('d/m/Y H:i') }} &middot; {{ strtoupper($trx->payment_method) }}</p>
                         </div>
                     @empty
-                        <p class="text-slate-400 text-center py-4 text-xs">Belum ada transaksi tercatat.</p>
+                        <p class="text-gray-400 dark:text-gray-500 text-center py-6 text-xs">Belum ada transaksi tercatat.</p>
                     @endforelse
                 </div>
             </div>
         </div>
 
         <!-- Footer -->
-        <div class="text-center text-[10px] text-slate-500">
-            <p>{{ $store['name'] ?? 'Kedai Minuman UMKM' }} • Program Loyalitas</p>
+        <div class="text-center text-[11px] text-gray-400 dark:text-gray-500">
+            <p>{{ $store['name'] ?? 'Kedai Minuman UMKM' }} &middot; Program Loyalitas</p>
         </div>
     </div>
 </body>
