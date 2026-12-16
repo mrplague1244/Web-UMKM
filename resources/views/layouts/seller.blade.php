@@ -10,13 +10,12 @@
     <style>
         @media (min-width: 1024px) {
             #desktopSidebar[data-collapsed="true"] {
-                width: 4.75rem;
+                width: 5.25rem;
             }
-            #desktopSidebar[data-collapsed="true"] .sidebar-label,
             #desktopSidebar[data-collapsed="true"] .sidebar-section-title,
-            #desktopSidebar[data-collapsed="true"] .sidebar-badge,
             #desktopSidebar[data-collapsed="true"] .sidebar-external-icon,
-            #desktopSidebar[data-collapsed="true"] .sidebar-brand-link {
+            #desktopSidebar[data-collapsed="true"] .sidebar-brand-link,
+            #desktopSidebar[data-collapsed="true"] .sidebar-user-card .sidebar-label {
                 display: none;
             }
             #desktopSidebar[data-collapsed="true"] .sidebar-header {
@@ -24,10 +23,39 @@
                 padding-left: 0.75rem;
                 padding-right: 0.75rem;
             }
-            #desktopSidebar[data-collapsed="true"] .sidebar-nav-item {
-                justify-content: center;
+            #desktopSidebar[data-collapsed="true"] .sidebar-nav-scroll {
                 padding-left: 0.5rem;
                 padding-right: 0.5rem;
+            }
+            #desktopSidebar[data-collapsed="true"] .sidebar-nav-item {
+                justify-content: center;
+                padding: 0.5rem 0.25rem;
+            }
+            #desktopSidebar[data-collapsed="true"] .sidebar-nav-content {
+                flex-direction: column;
+                align-items: center;
+                gap: 0.25rem;
+                width: 100%;
+            }
+            #desktopSidebar[data-collapsed="true"] .sidebar-nav-item .sidebar-label {
+                display: block;
+                font-size: 10.5px;
+                line-height: 1.2;
+                font-weight: 500;
+                text-align: center;
+                white-space: normal;
+                overflow: visible;
+                text-overflow: clip;
+                max-width: 100%;
+            }
+            #desktopSidebar[data-collapsed="true"] .sidebar-badge {
+                position: absolute;
+                top: 0.3rem;
+                right: 0.4rem;
+                margin-left: 0;
+                padding: 0.05rem 0.35rem;
+                font-size: 9.5px;
+                line-height: 1.2;
             }
             #desktopSidebar[data-collapsed="true"] .sidebar-user-card {
                 flex-direction: column;
@@ -130,10 +158,7 @@
         <div class="sidebar-header relative z-10 h-16 px-5 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between gap-2 shrink-0">
             <a href="{{ route('seller.pos') }}" class="sidebar-brand-link flex items-center gap-3 min-w-0 group">
                 <div class="w-9 h-9 rounded-lg bg-brand-500 flex items-center justify-center text-white flex-shrink-0 group-hover:bg-brand-600 transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 8h1a4 4 0 110 8h-1M3 8h14v9a4 4 0 01-4 4H7a4 4 0 01-4-4V8z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 2v3M10 2v3M14 2v3"/>
-                    </svg>
+                    @include('partials.brand-logo-icon', ['class' => 'w-5 h-5'])
                 </div>
                 <div class="min-w-0">
                     <span class="block text-sm font-semibold text-gray-900 dark:text-white leading-tight truncate tracking-tight">
@@ -158,7 +183,7 @@
         </div>
 
         <!-- Sidebar Navigation -->
-        <div class="relative z-10 flex-1 overflow-y-auto custom-scrollbar px-3.5 py-5 space-y-6">
+        <div class="sidebar-nav-scroll relative z-10 flex-1 overflow-y-auto custom-scrollbar px-3.5 py-5 space-y-6">
             <div>
                 <p class="sidebar-section-title px-3 mb-2.5 text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
                     Menu Utama
@@ -169,7 +194,7 @@
                         <a href="{{ route($item['route']) }}"
                            title="{{ $item['label'] }}"
                            class="sidebar-nav-item relative flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ $isActive ? 'bg-brand-50 text-brand-600 dark:bg-brand-500/[0.12] dark:text-brand-400' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-white' }}">
-                            <span class="flex items-center gap-3 min-w-0">
+                            <span class="sidebar-nav-content flex items-center gap-3 min-w-0">
                                 <svg class="w-[18px] h-[18px] flex-shrink-0 {{ $isActive ? 'text-brand-500 dark:text-brand-400' : 'text-gray-500 dark:text-gray-400' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
                                 </svg>
@@ -192,8 +217,8 @@
                 <a href="{{ route('customer.claim') }}"
                    target="_blank"
                    title="Portal Pelanggan"
-                   class="sidebar-nav-item flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5 border border-gray-200 dark:border-gray-800 transition-colors">
-                    <span class="flex items-center gap-3 min-w-0">
+                   class="sidebar-nav-item relative flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5 border border-gray-200 dark:border-gray-800 transition-colors">
+                    <span class="sidebar-nav-content flex items-center gap-3 min-w-0">
                         <svg class="w-[18px] h-[18px] flex-shrink-0 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/>
                         </svg>
@@ -279,10 +304,7 @@
                 <!-- Brand & Store Name -->
                 <a href="{{ route('seller.pos') }}" class="flex items-center gap-2.5 group min-w-0">
                     <div class="w-9 h-9 rounded-lg bg-brand-500 flex items-center justify-center text-white flex-shrink-0 group-hover:bg-brand-600 transition-colors">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 8h1a4 4 0 110 8h-1M3 8h14v9a4 4 0 01-4 4H7a4 4 0 01-4-4V8z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 2v3M10 2v3M14 2v3"/>
-                        </svg>
+                        @include('partials.brand-logo-icon', ['class' => 'w-5 h-5'])
                     </div>
                     <div class="min-w-0">
                         <h1 class="text-sm font-semibold text-gray-900 dark:text-white leading-tight truncate max-w-[165px] sm:max-w-none tracking-tight">

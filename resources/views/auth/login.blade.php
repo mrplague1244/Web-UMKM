@@ -16,10 +16,7 @@
         <!-- Logo & Header -->
         <div class="text-center space-y-2">
             <div class="w-12 h-12 mx-auto rounded-xl bg-brand-500 flex items-center justify-center text-white">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 8h1a4 4 0 110 8h-1M3 8h14v9a4 4 0 01-4 4H7a4 4 0 01-4-4V8z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 2v3M10 2v3M14 2v3"/>
-                </svg>
+                @include('partials.brand-logo-icon', ['class' => 'w-7 h-7'])
             </div>
             <h1 class="text-xl font-semibold text-gray-900 dark:text-white tracking-tight">
                 {{ config('beverage.store.name', 'MilkTime') }}
