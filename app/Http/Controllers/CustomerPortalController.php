@@ -40,10 +40,16 @@ class CustomerPortalController extends Controller
         $token = strtoupper(trim($request->claim_token));
 
         return DB::transaction(function () use ($request, $token) {
-            $transaction = Transaction::where('claim_token', $token)->first();
+            $transaction = Transaction::where('claim_token', $token)->lockForUpdate()->first();
 
             if (!$transaction) {
                 return back()->withInput()->with('error', 'Kode struk / token tidak ditemukan! Pastikan kode diketik dengan benar.');
+            }
+
+            // Poin hanya boleh diklaim setelah pembayaran benar-benar lunas.
+            // Transaksi QRIS/transfer berstatus 'pending' sampai dikonfirmasi webhook.
+            if ($transaction->payment_status !== 'paid') {
+                return back()->withInput()->with('error', 'Pembayaran untuk transaksi ini belum lunas. Silakan selesaikan pembayaran terlebih dahulu, lalu klaim poin Anda.');
             }
 
             if ($transaction->claim_status === 'claimed') {
