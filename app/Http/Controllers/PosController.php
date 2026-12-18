@@ -10,6 +10,8 @@ use App\Models\Product;
 use App\Models\StockMovement;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
+use App\Services\LoyaltyService;
+use App\Services\PaymentConfirmationService;
 use App\Services\SumopodService;
 use App\Support\PhoneNumber;
 use Illuminate\Http\Request;
@@ -18,6 +20,11 @@ use Illuminate\Support\Str;
 
 class PosController extends Controller
 {
+    public function __construct(
+        protected LoyaltyService $loyalty,
+        protected PaymentConfirmationService $confirmations,
+    ) {}
+
     /**
      * Tampilan Layar Kasir POS Minuman
      */
@@ -167,6 +174,11 @@ class PosController extends Controller
             $isSumopodPayment = in_array($request->payment_method, ['qris', 'transfer']);
             $initialStatus    = $isSumopodPayment ? 'pending' : 'paid';
 
+            // Klaim otomatis hanya untuk transaksi yang sudah lunas (tunai).
+            // Pembayaran non-tunai tetap 'unclaimed' sampai dikonfirmasi lunas
+            // oleh PaymentConfirmationService (webhook / polling status).
+            $claimNow = $customerId !== null && ! $isSumopodPayment;
+
             // 3. Simpan Transaksi Penjualan
             $transaction = Transaction::create([
                 'invoice_code'  => $invoiceCode,
@@ -177,8 +189,8 @@ class PosController extends Controller
                 'payment_method' => $request->payment_method,
                 'payment_status' => $initialStatus,
                 'claim_token'   => $claimToken,
-                'claim_status'  => $customerId ? 'claimed' : 'unclaimed',
-                'claimed_at'    => $customerId ? now() : null,
+                'claim_status'  => $claimNow ? 'claimed' : 'unclaimed',
+                'claimed_at'    => $claimNow ? now() : null,
                 'potential_points' => $potentialPoints,
                 'cashier_name'  => $request->user()->name,
                 'cash_shift_id' => $activeShift->id,
@@ -251,10 +263,9 @@ class PosController extends Controller
                 // kasir bisa retry melalui halaman receipt
             }
 
-            // 6. Poin loyalitas — hanya diberikan setelah payment confirmed (cash = langsung)
-            if (! $isSumopodPayment && $customerId && $potentialPoints > 0) {
-                $customer->increment('total_points', $potentialPoints);
-                $customer->updateTier();
+            // 6. Poin loyalitas — tunai langsung lunas; non-tunai menunggu konfirmasi pembayaran.
+            if (! $isSumopodPayment) {
+                $this->loyalty->awardForTransaction($transaction);
             }
 
             // 7. Redirect ke struk; jika ada payment URL → tampilkan ke kasir
@@ -300,25 +311,11 @@ class PosController extends Controller
 
             if ($result['success']) {
                 $status = $result['data']['status'] ?? $transaction->sumopod_status;
-                $transaction->sumopod_status = $status;
 
-                if ($status === 'paid' && $transaction->payment_status !== 'paid') {
-                    $transaction->payment_status = 'paid';
-                    $transaction->save();
-
-                    // Catat kas masuk jika belum ada
-                    if (! $transaction->cashFlow) {
-                        \App\Models\CashFlow::create([
-                            'type'             => 'in',
-                            'category'         => 'sales',
-                            'amount'           => $transaction->total_amount,
-                            'description'      => "Pembayaran QRIS/Transfer (Sumopod) - {$transaction->invoice_code}",
-                            'transaction_id'   => $transaction->id,
-                            'cash_shift_id'    => $transaction->cash_shift_id,
-                            'transaction_date' => now()->toDateString(),
-                        ]);
-                    }
+                if ($status === 'paid') {
+                    $this->confirmations->confirmPaid($transaction, ['status' => $status]);
                 } else {
+                    $transaction->sumopod_status = $status;
                     $transaction->save();
                 }
 

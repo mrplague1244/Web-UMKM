@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CashFlow;
 use App\Models\Transaction;
+use App\Services\PaymentConfirmationService;
 use App\Services\SumopodService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 class SumopodWebhookController extends Controller
 {
-    public function __construct(protected SumopodService $sumopod) {}
+    public function __construct(
+        protected SumopodService $sumopod,
+        protected PaymentConfirmationService $confirmations,
+    ) {}
 
     /**
      * Terima notifikasi webhook dari Sumopod.
@@ -61,41 +64,34 @@ class SumopodWebhookController extends Controller
             return response()->json(['message' => 'Transaksi tidak ditemukan'], 404);
         }
 
-        // 3. Update status sumopod di transaksi
-        $transaction->sumopod_status    = $status;
-        $transaction->sumopod_fee       = $fee;
+        // 3. Pembayaran lunas → konfirmasi terpusat (kas masuk, klaim, poin).
+        if ($status === 'paid') {
+            $this->confirmations->confirmPaid($transaction, [
+                'status' => $status,
+                'payment_id' => $paymentId,
+                'fee' => $fee,
+            ]);
+
+            Log::info('[Sumopod Webhook] Pembayaran BERHASIL', ['invoice' => $orderId]);
+
+            return response()->json(['message' => 'OK'], 200);
+        }
+
+        // 4. Status lain: simpan status terbaru dari Sumopod.
+        $transaction->sumopod_status = $status;
+        $transaction->sumopod_fee    = $fee;
         if ($paymentId) {
             $transaction->sumopod_payment_id = $paymentId;
         }
 
-        // 4. Jika paid → update payment_status transaksi dan catat kas masuk
-        if ($status === 'paid' && $transaction->payment_status !== 'paid') {
-            $transaction->payment_status = 'paid';
-            $transaction->save();
-
-            // Pastikan cash_flow belum dicatat sebelumnya
-            if (! $transaction->cashFlow) {
-                CashFlow::create([
-                    'type'             => 'in',
-                    'category'         => 'sales',
-                    'amount'           => $transaction->total_amount,
-                    'description'      => "Pembayaran QRIS (Sumopod) - {$transaction->invoice_code}",
-                    'transaction_id'   => $transaction->id,
-                    'cash_shift_id'    => $transaction->cash_shift_id,
-                    'transaction_date' => now()->toDateString(),
-                ]);
-            }
-
-            Log::info('[Sumopod Webhook] Pembayaran BERHASIL', ['invoice' => $orderId]);
-        } elseif (in_array($status, ['expired', 'cancelled'])) {
+        if (in_array($status, ['expired', 'cancelled'], true)) {
             // Pembayaran gagal/expired → transaksi kembali ke pending
             $transaction->payment_status = 'pending';
-            $transaction->save();
 
             Log::info('[Sumopod Webhook] Pembayaran GAGAL/EXPIRED', ['invoice' => $orderId, 'status' => $status]);
-        } else {
-            $transaction->save();
         }
+
+        $transaction->save();
 
         return response()->json(['message' => 'OK'], 200);
     }
