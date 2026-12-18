@@ -174,6 +174,11 @@ class PosController extends Controller
             $isSumopodPayment = in_array($request->payment_method, ['qris', 'transfer']);
             $initialStatus    = $isSumopodPayment ? 'pending' : 'paid';
 
+            // Klaim otomatis hanya untuk transaksi yang sudah lunas (tunai).
+            // Pembayaran non-tunai tetap 'unclaimed' sampai dikonfirmasi lunas
+            // oleh PaymentConfirmationService (webhook / polling status).
+            $claimNow = $customerId !== null && ! $isSumopodPayment;
+
             // 3. Simpan Transaksi Penjualan
             $transaction = Transaction::create([
                 'invoice_code'  => $invoiceCode,
@@ -184,8 +189,8 @@ class PosController extends Controller
                 'payment_method' => $request->payment_method,
                 'payment_status' => $initialStatus,
                 'claim_token'   => $claimToken,
-                'claim_status'  => $customerId ? 'claimed' : 'unclaimed',
-                'claimed_at'    => $customerId ? now() : null,
+                'claim_status'  => $claimNow ? 'claimed' : 'unclaimed',
+                'claimed_at'    => $claimNow ? now() : null,
                 'potential_points' => $potentialPoints,
                 'cashier_name'  => $request->user()->name,
                 'cash_shift_id' => $activeShift->id,
