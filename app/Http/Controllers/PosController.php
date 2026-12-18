@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\StockMovement;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
+use App\Services\LoyaltyService;
 use App\Services\SumopodService;
 use App\Support\PhoneNumber;
 use Illuminate\Http\Request;
@@ -18,6 +19,8 @@ use Illuminate\Support\Str;
 
 class PosController extends Controller
 {
+    public function __construct(protected LoyaltyService $loyalty) {}
+
     /**
      * Tampilan Layar Kasir POS Minuman
      */
@@ -251,10 +254,9 @@ class PosController extends Controller
                 // kasir bisa retry melalui halaman receipt
             }
 
-            // 6. Poin loyalitas — hanya diberikan setelah payment confirmed (cash = langsung)
-            if (! $isSumopodPayment && $customerId && $potentialPoints > 0) {
-                $customer->increment('total_points', $potentialPoints);
-                $customer->updateTier();
+            // 6. Poin loyalitas — tunai langsung lunas; non-tunai menunggu konfirmasi pembayaran.
+            if (! $isSumopodPayment) {
+                $this->loyalty->awardForTransaction($transaction);
             }
 
             // 7. Redirect ke struk; jika ada payment URL → tampilkan ke kasir
