@@ -330,9 +330,32 @@
 
 ---
 
+### 🏷️ LOG #10: POIN LOYALITAS TRANSAKSI NON-TUNAI & KONFIRMASI PEMBAYARAN TERPUSAT
+* **Tanggal & Waktu**: Jumat, 18 Desember 2026 - 14:15 WIB
+* **Tipe Perubahan**: `Bugfix` & `Refactor`
+* **Branch Git**: `fix/poin-pembayaran-non-tunai`
+* **Status**: Completed & Verified
+
+#### 1. Latar Belakang & Tujuan
+* Transaksi QRIS/transfer dengan nomor HP pelanggan sudah ditandai `claimed` saat checkout, tetapi poin baru diberikan untuk pembayaran tunai dan webhook tidak pernah memberi poin. Akibatnya pelanggan kehilangan poin dan tidak bisa mengklaim ulang lewat portal.
+* Poin transaksi tunai juga belum tercatat di `loyalty_logs`, sehingga tidak ada jejak audit.
+* Logika konfirmasi pembayaran lunas terduplikasi di webhook dan polling status dengan risiko kas masuk/poin ganda.
+
+#### 2. Rincian Perubahan Teknis
+* **Service Baru**:
+  - `app/Services/LoyaltyService.php`: `awardForTransaction()` memberikan poin sekali per transaksi (idempoten lewat `loyalty_logs` tipe `earn`) dan memperbarui tier pelanggan.
+  - `app/Services/PaymentConfirmationService.php`: `confirmPaid()` mengunci transaksi (`lockForUpdate`), mengubah status menjadi `paid`, mencatat kas masuk sekali, menandai klaim, dan memberi poin jika pelanggan sudah diketahui.
+* **Controller**:
+  - `PosController.php`: checkout tunai memakai `LoyaltyService`; pembayaran non-tunai tidak lagi menandai klaim saat masih `pending`; polling status memakai `PaymentConfirmationService`.
+  - `SumopodWebhookController.php`: status `paid` didelegasikan ke `PaymentConfirmationService`.
+* **Test**:
+  - `tests/Feature/PaymentLoyaltyTest.php`: poin tunai + `LoyaltyLog`, poin QRIS setelah webhook `paid` (termasuk retry webhook), dan polling status yang idempoten.
+
+---
+
 ### 📌 RENCANA PENGEMBANGAN BERIKUTNYA (*BACKLOG / ROADMAP*)
-- [ ] Integrasi Payment Gateway otomatis (Midtrans / Xendit QRIS Dinamis).
+- [x] Integrasi Payment Gateway otomatis QRIS Dinamis (Sumopod).
 - [x] Export Laporan Keuangan ke format CSV / Excel & Cetak PDF.
 - [x] Dashboard Analisis Bisnis & Visualisasi Data (Grafik Tren, Peak Hours, & Waste).
 - [ ] Pengingat otomatis via WhatsApp jika pelanggan sudah lama tidak berkunjung.
-- [ ] Fitur Shift Kasir & Rekonsiliasi Kas Laci (Cash Drawer).
+- [x] Fitur Shift Kasir & Rekonsiliasi Kas Laci (Cash Drawer).
