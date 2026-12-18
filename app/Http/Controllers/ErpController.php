@@ -49,7 +49,7 @@ class ErpController extends Controller
             ->sum('amount');
 
         $monthlyOperational = CashFlow::where('type', 'out')
-            ->whereIn('category', ['operational', 'electricity', 'other'])
+            ->whereIn('category', CashFlow::OPERATIONAL_CATEGORIES)
             ->whereDate('transaction_date', '>=', $thisMonth)
             ->sum('amount');
 
@@ -80,7 +80,7 @@ class ErpController extends Controller
         $periodCashOut = (clone $filteredQuery)->where('type', 'out')->sum('amount');
         $periodSales = (clone $filteredQuery)->where('type', 'in')->where('category', 'sales')->sum('amount');
         $periodRestock = (clone $filteredQuery)->where('type', 'out')->where('category', 'restock')->sum('amount');
-        $periodOperational = (clone $filteredQuery)->where('type', 'out')->whereIn('category', ['operational', 'electricity', 'other', 'rent', 'salary'])->sum('amount');
+        $periodOperational = (clone $filteredQuery)->where('type', 'out')->whereIn('category', CashFlow::OPERATIONAL_CATEGORIES)->sum('amount');
         $periodNetProfit = $periodSales - $periodRestock - $periodOperational;
 
         if ($isFiltered) {
@@ -244,7 +244,7 @@ class ErpController extends Controller
         $totalOut = $cashFlows->where('type', 'out')->sum('amount');
         $sales = $cashFlows->where('type', 'in')->where('category', 'sales')->sum('amount');
         $restock = $cashFlows->where('type', 'out')->where('category', 'restock')->sum('amount');
-        $ops = $cashFlows->where('type', 'out')->whereIn('category', ['operational', 'electricity', 'rent', 'salary', 'other'])->sum('amount');
+        $ops = $cashFlows->where('type', 'out')->whereIn('category', CashFlow::OPERATIONAL_CATEGORIES)->sum('amount');
         $netProfit = $sales - $restock - $ops;
 
         $headers = [
@@ -331,7 +331,7 @@ class ErpController extends Controller
         $totalOut = $cashFlows->where('type', 'out')->sum('amount');
         $sales = $cashFlows->where('type', 'in')->where('category', 'sales')->sum('amount');
         $restock = $cashFlows->where('type', 'out')->where('category', 'restock')->sum('amount');
-        $operational = $cashFlows->where('type', 'out')->whereIn('category', ['operational', 'electricity', 'rent', 'salary', 'other'])->sum('amount');
+        $operational = $cashFlows->where('type', 'out')->whereIn('category', CashFlow::OPERATIONAL_CATEGORIES)->sum('amount');
         $netProfit = $sales - $restock - $operational;
 
         $store = config('beverage.store', []);
@@ -390,6 +390,11 @@ class ErpController extends Controller
         ]);
 
         $cashFlow = CashFlow::findOrFail($id);
+
+        if ($cashFlow->isSystemGenerated()) {
+            return back()->with('error', 'Catatan kas otomatis dari transaksi POS atau shift kas tidak dapat diubah manual. Batalkan transaksi terkait jika perlu koreksi.');
+        }
+
         $cashFlow->update([
             'type' => $request->type,
             'category' => $request->category,
@@ -407,6 +412,11 @@ class ErpController extends Controller
     public function destroyCashFlow($id)
     {
         $cashFlow = CashFlow::findOrFail($id);
+
+        if ($cashFlow->isSystemGenerated()) {
+            return back()->with('error', 'Catatan kas otomatis dari transaksi POS atau shift kas tidak dapat dihapus manual. Batalkan transaksi terkait jika perlu koreksi.');
+        }
+
         $cashFlow->delete();
 
         return redirect()->route('seller.erp')->with('success', 'Catatan arus kas berhasil dihapus!');

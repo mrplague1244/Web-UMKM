@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\CashFlow;
+use App\Models\Transaction;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -184,5 +185,86 @@ class ErpFeaturesTest extends TestCase
         $response->assertSee('Penjualan 4 Cup Thai Tea');
         $response->assertSee('Total Kas Masuk');
         $response->assertSee('Petugas Kasir / Admin');
+    }
+
+    /**
+     * Uji metrik bulanan memakai daftar kategori operasional yang sama dengan
+     * laporan periode/export, sehingga laba bersih tidak berbeda antar tampilan.
+     */
+    public function test_monthly_operational_metric_includes_all_operational_categories(): void
+    {
+        $flows = [
+            ['type' => 'in', 'category' => 'sales', 'amount' => 100000],
+            ['type' => 'out', 'category' => 'restock', 'amount' => 30000],
+            ['type' => 'out', 'category' => 'operational', 'amount' => 10000],
+            ['type' => 'out', 'category' => 'electricity', 'amount' => 5000],
+            ['type' => 'out', 'category' => 'rent', 'amount' => 20000],
+            ['type' => 'out', 'category' => 'salary', 'amount' => 15000],
+            ['type' => 'out', 'category' => 'other', 'amount' => 2000],
+        ];
+
+        foreach ($flows as $index => $flow) {
+            CashFlow::create($flow + [
+                'description' => 'Data uji #'.$index,
+                'transaction_date' => Carbon::today(),
+            ]);
+        }
+
+        $response = $this->get(route('seller.erp'));
+
+        $response->assertStatus(200);
+        // 10.000 + 5.000 + 20.000 + 15.000 + 2.000 = 52.000
+        $this->assertEquals(52000.0, (float) $response->viewData('monthlyOperational'));
+        // 100.000 - 30.000 - 52.000 = 18.000
+        $this->assertEquals(18000.0, (float) $response->viewData('estimatedNetProfit'));
+    }
+
+    /**
+     * Uji catatan kas otomatis (dari penjualan POS) tidak bisa diubah/dihapus
+     * manual agar buku kas tetap sinkron dengan transaksi asalnya.
+     */
+    public function test_system_generated_cash_flow_cannot_be_edited_or_deleted_manually(): void
+    {
+        $transaction = Transaction::create([
+            'invoice_code' => 'INV-AUTO-CASHFLOW',
+            'total_amount' => 50000,
+            'total_cost' => 20000,
+            'gross_profit' => 30000,
+            'payment_method' => 'cash',
+            'payment_status' => 'paid',
+            'claim_token' => 'AUTOFLOW',
+            'claim_status' => 'unclaimed',
+            'potential_points' => 5,
+        ]);
+
+        $cashFlow = CashFlow::create([
+            'type' => 'in',
+            'category' => 'sales',
+            'amount' => 50000,
+            'description' => 'Penjualan POS ('.$transaction->invoice_code.')',
+            'transaction_id' => $transaction->id,
+            'transaction_date' => Carbon::today(),
+        ]);
+
+        $updateResponse = $this->put(route('seller.erp.cashflow.update', $cashFlow->id), [
+            'type' => 'out',
+            'category' => 'operational',
+            'amount' => 1000,
+            'description' => 'Diubah manual',
+            'transaction_date' => Carbon::today()->toDateString(),
+        ]);
+
+        $updateResponse->assertSessionHas('error');
+        $this->assertDatabaseHas('cash_flows', [
+            'id' => $cashFlow->id,
+            'type' => 'in',
+            'amount' => 50000,
+            'description' => 'Penjualan POS ('.$transaction->invoice_code.')',
+        ]);
+
+        $deleteResponse = $this->delete(route('seller.erp.cashflow.destroy', $cashFlow->id));
+
+        $deleteResponse->assertSessionHas('error');
+        $this->assertDatabaseHas('cash_flows', ['id' => $cashFlow->id]);
     }
 }
