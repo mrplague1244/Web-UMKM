@@ -11,6 +11,7 @@ use App\Models\StockMovement;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
 use App\Services\LoyaltyService;
+use App\Services\PaymentConfirmationService;
 use App\Services\SumopodService;
 use App\Support\PhoneNumber;
 use Illuminate\Http\Request;
@@ -19,7 +20,10 @@ use Illuminate\Support\Str;
 
 class PosController extends Controller
 {
-    public function __construct(protected LoyaltyService $loyalty) {}
+    public function __construct(
+        protected LoyaltyService $loyalty,
+        protected PaymentConfirmationService $confirmations,
+    ) {}
 
     /**
      * Tampilan Layar Kasir POS Minuman
@@ -302,25 +306,11 @@ class PosController extends Controller
 
             if ($result['success']) {
                 $status = $result['data']['status'] ?? $transaction->sumopod_status;
-                $transaction->sumopod_status = $status;
 
-                if ($status === 'paid' && $transaction->payment_status !== 'paid') {
-                    $transaction->payment_status = 'paid';
-                    $transaction->save();
-
-                    // Catat kas masuk jika belum ada
-                    if (! $transaction->cashFlow) {
-                        \App\Models\CashFlow::create([
-                            'type'             => 'in',
-                            'category'         => 'sales',
-                            'amount'           => $transaction->total_amount,
-                            'description'      => "Pembayaran QRIS/Transfer (Sumopod) - {$transaction->invoice_code}",
-                            'transaction_id'   => $transaction->id,
-                            'cash_shift_id'    => $transaction->cash_shift_id,
-                            'transaction_date' => now()->toDateString(),
-                        ]);
-                    }
+                if ($status === 'paid') {
+                    $this->confirmations->confirmPaid($transaction, ['status' => $status]);
                 } else {
+                    $transaction->sumopod_status = $status;
                     $transaction->save();
                 }
 
