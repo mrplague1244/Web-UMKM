@@ -354,7 +354,7 @@
 ---
 
 ### 📌 RENCANA PENGEMBANGAN BERIKUTNYA (*BACKLOG / ROADMAP*)
-- [x] Integrasi Payment Gateway otomatis QRIS Dinamis (Sumopod).
+- [ ] Integrasi Payment Gateway otomatis (dihapus sementara — Sumopod tidak digunakan).
 - [x] Export Laporan Keuangan ke format CSV / Excel & Cetak PDF.
 - [x] Dashboard Analisis Bisnis & Visualisasi Data (Grafik Tren, Peak Hours, & Waste).
 - [ ] Pengingat otomatis via WhatsApp jika pelanggan sudah lama tidak berkunjung.

@@ -10,7 +10,6 @@ use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class PaymentLoyaltyTest extends TestCase
@@ -50,9 +49,6 @@ class PaymentLoyaltyTest extends TestCase
         ]);
     }
 
-    /**
-     * Transaksi tunai langsung lunas: poin masuk dan tercatat di LoyaltyLog.
-     */
     public function test_cash_checkout_awards_points_and_records_loyalty_log(): void
     {
         $product = $this->createProduct();
@@ -79,22 +75,8 @@ class PaymentLoyaltyTest extends TestCase
         ]);
     }
 
-    /**
-     * QRIS dengan nomor pelanggan: poin baru diberikan setelah webhook melunasi,
-     * dan webhook yang dikirim ulang tidak menggandakan poin maupun kas masuk.
-     */
-    public function test_qris_checkout_awards_points_when_webhook_confirms_paid(): void
+    public function test_qris_checkout_marks_paid_records_cash_flow_and_awards_points(): void
     {
-        Http::fake([
-            '*' => Http::response([
-                'payment_id' => 'pay-webhook-1',
-                'status' => 'pending',
-                'payment_link_url' => 'https://pay.example.test/pay-webhook-1',
-                'fee' => 500,
-                'expires_at' => now()->addHours(2)->toIso8601String(),
-            ], 200),
-        ]);
-
         $product = $this->createProduct();
 
         $response = $this->post(route('seller.pos.checkout'), [
@@ -103,102 +85,38 @@ class PaymentLoyaltyTest extends TestCase
             'customer_phone' => '081298765432',
         ]);
 
-        $response->assertStatus(302);
-
         $transaction = Transaction::firstOrFail();
         $customer = Customer::where('phone', '6281298765432')->firstOrFail();
 
-        $this->assertEquals('pending', $transaction->payment_status);
-        $this->assertEquals('unclaimed', $transaction->claim_status);
-        $this->assertNull($transaction->claimed_at);
-        $this->assertEquals(0, $customer->total_points);
-        $this->assertDatabaseMissing('loyalty_logs', ['transaction_id' => $transaction->id]);
-        $this->assertDatabaseMissing('cash_flows', ['transaction_id' => $transaction->id]);
-
-        config(['services.sumopod.webhook_secret' => '']);
-
-        $payload = [
-            'payment_id' => 'pay-webhook-1',
-            'order_id' => $transaction->invoice_code,
-            'status' => 'paid',
-            'amount' => 18000,
-            'fee' => 650,
-        ];
-
-        $this->postJson(route('webhook.sumopod'), $payload)->assertOk();
-
-        $transaction->refresh();
-        $customer->refresh();
+        $response->assertRedirect(route('seller.pos.receipt', $transaction->id))
+            ->assertSessionHas('success');
 
         $this->assertEquals('paid', $transaction->payment_status);
         $this->assertEquals('claimed', $transaction->claim_status);
         $this->assertNotNull($transaction->claimed_at);
         $this->assertEquals(1, $customer->total_points);
-        $this->assertDatabaseHas('loyalty_logs', [
-            'customer_id' => $customer->id,
-            'transaction_id' => $transaction->id,
-            'points' => 1,
-            'type' => 'earn',
-        ]);
-        $this->assertDatabaseHas('cash_flows', [
-            'transaction_id' => $transaction->id,
-            'type' => 'in',
-            'category' => 'sales',
-            'amount' => 18000,
-        ]);
-
-        // Kirim ulang webhook (retry): tidak boleh menggandakan poin/kas.
-        $this->postJson(route('webhook.sumopod'), $payload)->assertOk();
-
-        $this->assertEquals(1, $customer->fresh()->total_points);
         $this->assertEquals(1, LoyaltyLog::where('transaction_id', $transaction->id)->count());
         $this->assertEquals(1, CashFlow::where('transaction_id', $transaction->id)->count());
     }
 
-    /**
-     * Polling status pembayaran juga mengonfirmasi lunas, memberi poin sekali,
-     * dan mencatat kas masuk tepat satu kali.
-     */
-    public function test_payment_status_polling_confirms_paid_and_awards_points_once(): void
+    public function test_transfer_checkout_marks_paid_records_cash_flow_and_awards_points(): void
     {
-        Http::fake([
-            '*' => Http::response([
-                'status' => 'paid',
-                'payment_id' => 'pay-poll-1',
-            ], 200),
-        ]);
+        $product = $this->createProduct();
 
-        $customer = Customer::create([
-            'name' => 'Rina',
-            'phone' => '081311112222',
-        ]);
-
-        $transaction = Transaction::create([
-            'invoice_code' => 'INV-POLL-1',
-            'customer_id' => $customer->id,
-            'total_amount' => 50000,
-            'total_cost' => 20000,
-            'gross_profit' => 30000,
+        $response = $this->post(route('seller.pos.checkout'), [
+            'items' => [['product_id' => $product->id, 'quantity' => 3]],
             'payment_method' => 'transfer',
-            'payment_status' => 'pending',
-            'claim_token' => 'POLL001',
-            'claim_status' => 'unclaimed',
-            'potential_points' => 5,
-            'cash_shift_id' => $this->shift->id,
-            'sumopod_payment_id' => 'pay-poll-1',
-            'sumopod_status' => 'pending',
+            'customer_phone' => '081311112222',
         ]);
 
-        $response = $this->getJson(route('seller.pos.payment.status', $transaction->id));
+        $transaction = Transaction::firstOrFail();
+        $customer = Customer::where('phone', '6281311112222')->firstOrFail();
 
-        $response->assertOk()->assertJson(['status' => 'paid']);
-
-        $transaction->refresh();
-        $customer->refresh();
+        $response->assertRedirect(route('seller.pos.receipt', $transaction->id))
+            ->assertSessionHas('success');
 
         $this->assertEquals('paid', $transaction->payment_status);
         $this->assertEquals('claimed', $transaction->claim_status);
-        $this->assertNotNull($transaction->claimed_at);
         $this->assertEquals(5, $customer->total_points);
         $this->assertEquals('Silver', $customer->tier);
         $this->assertDatabaseHas('loyalty_logs', [
@@ -211,16 +129,7 @@ class PaymentLoyaltyTest extends TestCase
             'transaction_id' => $transaction->id,
             'type' => 'in',
             'category' => 'sales',
-            'amount' => 50000,
+            'amount' => 54000,
         ]);
-
-        // Polling ulang tidak boleh menambah poin/kas lagi.
-        $this->getJson(route('seller.pos.payment.status', $transaction->id))
-            ->assertOk()
-            ->assertJson(['status' => 'paid']);
-
-        $this->assertEquals(5, $customer->fresh()->total_points);
-        $this->assertEquals(1, LoyaltyLog::where('transaction_id', $transaction->id)->count());
-        $this->assertEquals(1, CashFlow::where('transaction_id', $transaction->id)->count());
     }
 }

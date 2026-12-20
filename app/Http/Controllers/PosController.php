@@ -11,8 +11,6 @@ use App\Models\StockMovement;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
 use App\Services\LoyaltyService;
-use App\Services\PaymentConfirmationService;
-use App\Services\SumopodService;
 use App\Support\PhoneNumber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +20,6 @@ class PosController extends Controller
 {
     public function __construct(
         protected LoyaltyService $loyalty,
-        protected PaymentConfirmationService $confirmations,
     ) {}
 
     /**
@@ -59,7 +56,6 @@ class PosController extends Controller
      * - ERP: Pembuatan transaksi, perhitungan HPP, laba kotor, dan pencatatan kas masuk otomatis
      * - SCM: Pengurangan stok bahan baku otomatis berdasarkan resep (BOM)
      * - CRM: Pembuatan claim_token untuk struk / QR Code pelanggan
-     * - Payment: Sumopod QRIS / Transfer (payment_status = pending, dikonfirmasi via webhook)
      */
     public function checkout(Request $request)
     {
@@ -166,18 +162,8 @@ class PosController extends Controller
             $invoiceCode = 'INV-' . date('Ymd') . '-' . strtoupper(Str::random(5));
             $claimToken = strtoupper(Str::random(6));
 
-            // ----------------------------------------------------------------
-            // Tentukan payment_status awal berdasarkan metode pembayaran:
-            // - cash     : langsung 'paid' (uang tunai diterima saat itu)
-            // - qris / transfer : 'pending' → menunggu konfirmasi Sumopod webhook
-            // ----------------------------------------------------------------
-            $isSumopodPayment = in_array($request->payment_method, ['qris', 'transfer']);
-            $initialStatus    = $isSumopodPayment ? 'pending' : 'paid';
-
-            // Klaim otomatis hanya untuk transaksi yang sudah lunas (tunai).
-            // Pembayaran non-tunai tetap 'unclaimed' sampai dikonfirmasi lunas
-            // oleh PaymentConfirmationService (webhook / polling status).
-            $claimNow = $customerId !== null && ! $isSumopodPayment;
+            // Semua metode pembayaran (cash, qris, transfer) dikonfirmasi langsung oleh kasir.
+            $claimNow = $customerId !== null;
 
             // 3. Simpan Transaksi Penjualan
             $transaction = Transaction::create([
@@ -187,7 +173,7 @@ class PosController extends Controller
                 'total_cost'    => $totalCost,
                 'gross_profit'  => $grossProfit,
                 'payment_method' => $request->payment_method,
-                'payment_status' => $initialStatus,
+                'payment_status' => 'paid',
                 'claim_token'   => $claimToken,
                 'claim_status'  => $claimNow ? 'claimed' : 'unclaimed',
                 'claimed_at'    => $claimNow ? now() : null,
@@ -215,66 +201,22 @@ class PosController extends Controller
                 ]);
             }
 
-            // 5a. Pembayaran CASH → langsung catat kas masuk
-            if (! $isSumopodPayment) {
-                CashFlow::create([
-                    'type'             => 'in',
-                    'category'         => 'sales',
-                    'amount'           => $totalAmount,
-                    'description'      => "Penjualan POS Minuman ({$invoiceCode})",
-                    'transaction_id'   => $transaction->id,
-                    'cash_shift_id'    => $activeShift->id,
-                    'transaction_date' => now()->toDateString(),
-                ]);
-            }
+            // 5. Catat kas masuk
+            CashFlow::create([
+                'type'             => 'in',
+                'category'         => 'sales',
+                'amount'           => $totalAmount,
+                'description'      => "Penjualan POS Minuman ({$invoiceCode})",
+                'transaction_id'   => $transaction->id,
+                'cash_shift_id'    => $activeShift->id,
+                'transaction_date' => now()->toDateString(),
+            ]);
 
-            // 5b. QRIS / Transfer → buat payment link Sumopod
-            $paymentUrl = null;
-            if ($isSumopodPayment) {
-                /** @var SumopodService $sumopod */
-                $sumopod = app(SumopodService::class);
+            // 6. Catat poin loyalitas jika pelanggan sudah diketahui
+            $this->loyalty->awardForTransaction($transaction);
 
-                $methodCode = $request->payment_method === 'qris' ? 'QRIS' : 'BANK_TRANSFER';
-
-                $result = $sumopod->createPayment([
-                    'order_id'                => $invoiceCode,
-                    'amount'                  => (int) round($totalAmount),
-                    'currency'                => 'IDR',
-                    'expires_in_hours'        => 2,
-                    'success_return_url'      => route('seller.pos.receipt', $transaction->id),
-                    'cancel_return_url'       => route('seller.pos'),
-                    'payment_method_type_code' => $methodCode,
-                ]);
-
-                if ($result['success']) {
-                    $data = $result['data'];
-                    $transaction->update([
-                        'sumopod_payment_id'  => $data['payment_id'] ?? null,
-                        'sumopod_status'      => $data['status']     ?? 'pending',
-                        'sumopod_payment_url' => $data['payment_link_url'] ?? null,
-                        'sumopod_expires_at'  => isset($data['expires_at'])
-                            ? \Carbon\Carbon::parse($data['expires_at'])
-                            : null,
-                        'sumopod_fee'         => $data['fee']        ?? 0,
-                    ]);
-                    $paymentUrl = $data['payment_link_url'] ?? null;
-                }
-                // Jika Sumopod gagal dipanggil, transaksi tetap tersimpan dengan status pending
-                // kasir bisa retry melalui halaman receipt
-            }
-
-            // 6. Poin loyalitas — tunai langsung lunas; non-tunai menunggu konfirmasi pembayaran.
-            if (! $isSumopodPayment) {
-                $this->loyalty->awardForTransaction($transaction);
-            }
-
-            // 7. Redirect ke struk; jika ada payment URL → tampilkan ke kasir
-            $redirectTarget = route('seller.pos.receipt', $transaction->id);
-            if ($paymentUrl) {
-                return redirect($paymentUrl);
-            }
-
-            return redirect($redirectTarget)
+            // 7. Redirect ke halaman struk
+            return redirect()->route('seller.pos.receipt', $transaction->id)
                 ->with('success', 'Pesanan berhasil diselesaikan!');
         });
     }
@@ -288,41 +230,5 @@ class PosController extends Controller
         $store = config('beverage.store', []);
 
         return view('seller.pos_receipt', compact('transaction', 'store'));
-    }
-
-    /**
-     * Polling status pembayaran Sumopod (dipanggil via AJAX dari halaman struk)
-     * GET /seller/pos/payment-status/{id}
-     */
-    public function getPaymentStatus($id)
-    {
-        $transaction = Transaction::findOrFail($id);
-
-        // Jika sudah paid di DB, langsung kembalikan
-        if ($transaction->payment_status === 'paid') {
-            return response()->json(['status' => 'paid']);
-        }
-
-        // Belum paid & ada payment_id → tanya ke Sumopod
-        if ($transaction->sumopod_payment_id) {
-            /** @var SumopodService $sumopod */
-            $sumopod = app(SumopodService::class);
-            $result  = $sumopod->getPaymentStatus($transaction->sumopod_payment_id);
-
-            if ($result['success']) {
-                $status = $result['data']['status'] ?? $transaction->sumopod_status;
-
-                if ($status === 'paid') {
-                    $this->confirmations->confirmPaid($transaction, ['status' => $status]);
-                } else {
-                    $transaction->sumopod_status = $status;
-                    $transaction->save();
-                }
-
-                return response()->json(['status' => $status]);
-            }
-        }
-
-        return response()->json(['status' => $transaction->sumopod_status ?? 'pending']);
     }
 }

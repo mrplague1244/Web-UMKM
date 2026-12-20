@@ -8,8 +8,6 @@ use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\ErpController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\ScmController;
-use App\Http\Controllers\SumopodWebhookController;
-use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -43,7 +41,6 @@ Route::prefix('seller')->middleware('auth')->group(function () {
         Route::get('/pos', [PosController::class, 'index'])->name('seller.pos');
         Route::post('/pos/checkout', [PosController::class, 'checkout'])->name('seller.pos.checkout');
         Route::get('/pos/receipt/{id}', [PosController::class, 'getReceipt'])->name('seller.pos.receipt');
-        Route::get('/pos/payment-status/{id}', [PosController::class, 'getPaymentStatus'])->name('seller.pos.payment.status');
 
         // Kas & Tutup Kas (shift kasir): owner & kasir
         Route::get('/shift', [CashShiftController::class, 'index'])->name('seller.shift');
@@ -98,10 +95,3 @@ Route::prefix('customer')->group(function () {
     Route::post('/claim', [CustomerPortalController::class, 'processClaim'])->name('customer.claim.process');
     Route::get('/loyalty/{phone}', [CustomerPortalController::class, 'loyaltyView'])->name('customer.loyalty');
 });
-
-// ==========================================
-// SUMOPOD PAYMENT WEBHOOK (tidak butuh CSRF)
-// ==========================================
-Route::post('/webhook/sumopod', [SumopodWebhookController::class, 'handle'])
-    ->name('webhook.sumopod')
-    ->withoutMiddleware([VerifyCsrfToken::class]);
