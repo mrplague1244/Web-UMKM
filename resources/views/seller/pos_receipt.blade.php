@@ -102,53 +102,7 @@
                     <span class="text-warning-600 font-bold uppercase">MENUNGGU BAYAR</span>
                 @endif
             </div>
-            @if($transaction->sumopod_fee > 0)
-                <div class="flex justify-between text-gray-500">
-                    <span>Biaya Gateway:</span>
-                    <span class="tabular-nums">Rp {{ number_format($transaction->sumopod_fee, 0, ',', '.') }}</span>
-                </div>
-            @endif
-            @if($transaction->sumopod_expires_at && $transaction->payment_status !== 'paid')
-                <div class="flex justify-between text-error-600">
-                    <span>Link Kadaluarsa:</span>
-                    <span class="font-semibold">{{ $transaction->sumopod_expires_at->setTimezone('Asia/Jakarta')->format('H:i, d/m/Y') }}</span>
-                </div>
-            @endif
         </div>
-
-        {{-- ===== BLOK SUMOPOD: hanya tampil untuk QRIS/Transfer yang belum lunas ===== --}}
-        @if(in_array($transaction->payment_method, ['qris', 'transfer']) && $transaction->payment_status !== 'paid')
-        <div class="no-print rounded-xl border border-warning-300 bg-warning-50 p-4 space-y-3 text-center font-sans">
-            <p class="text-xs font-semibold text-warning-800 tracking-wide">
-                PEMBAYARAN {{ strtoupper($transaction->payment_method) }} — MENUNGGU KONFIRMASI
-            </p>
-
-            @if($transaction->sumopod_payment_url)
-                <div class="flex justify-center">
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data={{ urlencode($transaction->sumopod_payment_url) }}"
-                         alt="QR Code Pembayaran"
-                         class="w-44 h-44 rounded-lg border border-warning-200">
-                </div>
-
-                <p class="text-[11px] text-gray-600">Scan QR Code atau klik tautan di bawah untuk membayar</p>
-
-                <a href="{{ $transaction->sumopod_payment_url }}" target="_blank"
-                   class="inline-flex items-center justify-center w-full py-2.5 px-4 bg-brand-500 hover:bg-brand-600 text-white font-semibold text-xs rounded-lg transition-colors">
-                    Buka Halaman Pembayaran Sumopod
-                </a>
-
-                <button onclick="checkPaymentStatus({{ $transaction->id }})"
-                        id="btnCekStatus"
-                        class="inline-flex items-center justify-center w-full py-2 px-4 bg-white border border-gray-300 hover:bg-gray-50 text-gray-800 font-semibold text-xs rounded-lg transition-colors">
-                    Cek Status Pembayaran
-                </button>
-                <p id="statusCheckMsg" class="text-[11px] text-gray-500 hidden"></p>
-            @else
-                <p class="text-xs text-error-600 font-semibold">Link pembayaran tidak tersedia. Hubungi pengelola.</p>
-            @endif
-        </div>
-        @endif
-        {{-- ===== END BLOK SUMOPOD ===== --}}
 
         <!-- AREA KLAIM POIN LOYALITAS PELANGGAN -->
         <div class="text-center pt-3 pb-3 bg-gray-50 p-4 rounded-xl border border-gray-200">
@@ -187,42 +141,3 @@
     </div>
 </div>
 @endsection
-
-@if(in_array($transaction->payment_method, ['qris', 'transfer']) && $transaction->payment_status !== 'paid')
-@push('scripts')
-<script>
-    let pollInterval = setInterval(() => checkPaymentStatus({{ $transaction->id }}, true), 5000);
-
-    async function checkPaymentStatus(transactionId, isAuto = false) {
-        const btn  = document.getElementById('btnCekStatus');
-        const msg  = document.getElementById('statusCheckMsg');
-        if (!isAuto && btn) btn.textContent = 'Mengecek...';
-        if (msg) msg.classList.remove('hidden');
-        if (msg && !isAuto) msg.textContent = 'Menghubungi Sumopod...';
-
-        try {
-            const res  = await fetch(`/seller/pos/payment-status/{{ $transaction->id }}`);
-            const data = await res.json();
-
-            if (data.status === 'paid') {
-                clearInterval(pollInterval);
-                if (msg) msg.textContent = 'Pembayaran berhasil! Halaman akan diperbarui...';
-                if (msg) msg.className = 'text-[11px] text-success-600 font-semibold';
-                setTimeout(() => window.location.reload(), 1500);
-            } else if (data.status === 'expired' || data.status === 'cancelled') {
-                clearInterval(pollInterval);
-                if (msg) msg.textContent = 'Pembayaran ' + data.status + '. Buat transaksi baru.';
-                if (msg) msg.className = 'text-[11px] text-error-600 font-semibold';
-                if (btn) btn.disabled = true;
-            } else {
-                if (msg && !isAuto) msg.textContent = 'Status: Menunggu pembayaran dari pelanggan...';
-                if (btn) btn.textContent = 'Cek Status Pembayaran';
-            }
-        } catch (e) {
-            if (msg && !isAuto) msg.textContent = 'Gagal menghubungi server.';
-        }
-        if (msg) msg.classList.remove('hidden');
-    }
-</script>
-@endpush
-@endif

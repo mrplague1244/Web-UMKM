@@ -1,0 +1,38 @@
+kind: wasmer.io/App.v0
+owner: hafid08052006
+name: web-umkm
+package: .
+
+env:
+  APP_NAME: "MilkTime"
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_URL: "https://web-umkm.wasmer.app"
+  APP_TIMEZONE: Asia/Jakarta
+  APP_LOCALE: id
+  APP_FALLBACK_LOCALE: en
+  DB_CONNECTION: mysql
+  SESSION_DRIVER: database
+  SESSION_LIFETIME: "120"
+  SESSION_ENCRYPT: "true"
+  SESSION_SECURE_COOKIE: "true"
+  SESSION_SAME_SITE: lax
+  CACHE_STORE: database
+  QUEUE_CONNECTION: sync
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: warning
+
+capabilities:
+  database:
+    engine: mysql
+  instaboot:
+    requests:
+      - path: /up
+
+scaling:
+  mode: single_concurrency
+
+locality:
+  regions:
+    - fr-roub1
+app_id: da_RbxI9tgUmBYB
